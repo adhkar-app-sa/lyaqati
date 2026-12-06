@@ -46,6 +46,12 @@ nav a b{display:block;font-size:20px;font-weight:400}nav a.on{color:var(--g);fon
 .warnbox{background:#fff7e0;border:1px solid #f6d77a;border-radius:12px;padding:10px;font-size:13px}
 .cups{display:flex;gap:6px;flex-wrap:wrap}.cup{width:36px;height:42px;border-radius:8px;border:2px solid #93c5fd;display:grid;place-items:center;font-size:18px;cursor:pointer}.cup.on{background:#bfdbfe}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;border-bottom:1px solid var(--b);text-align:right}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;direction:ltr}
+.gcard{background:#fff;border:1px solid #cfdcf3;border-radius:14px;padding:8px;cursor:pointer}
+.ghead{display:flex;align-items:center;gap:6px;direction:rtl}
+.gnum{flex:none;width:24px;height:24px;border-radius:50%;background:#1d4ed8;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.gname{flex:1;background:#dbe7fe;border-radius:10px;padding:4px 6px;text-align:center;line-height:1.25}.gname b{display:block;font-size:12px;color:#13243d}.gname span{font-size:10.5px;color:#1d4ed8}
+.gtitle{text-align:center;margin-bottom:12px}.gpill{display:inline-block;background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-radius:14px;padding:6px 26px;font-size:20px;font-weight:700;margin:6px 0}.gen{font-size:12px;color:#1d4ed8;border-top:1px solid #cfdcf3;border-bottom:1px solid #cfdcf3;padding:4px 0;margin-top:4px;direction:ltr}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#13243d;color:#fff;padding:10px 16px;border-radius:12px;z-index:9;font-size:14px}
 </style>
 </head>
@@ -69,20 +75,20 @@ const EX={
  mt:['مشي في المكان برفع الركبة',''],ck:['كرانش خفيف','']
 };
 function phase(w){return w<=3?1:w<=6?2:w<=9?3:4}
-function plan(w,dow){ // dow 0..6 relative to start
+function plan(w,dow){
  const p=phase(w);const walk=[10,12,15,20,22,25,28,30,32,35,38,40][Math.min(w,12)-1];
- const rep=[0,0,0,10,12,12,12,12,15,15,15,15][Math.min(w,12)-1];
+ const rep=[6,6,8,8,10,10,12,12,12,15,15,15][Math.min(w,12)-1];
  const sets=p<=2?2:3;
- const A={1:[['sq',6],['wp',6],['br',8]],2:[['sq',rep],['wp',rep],['br',rep],['pl',15]],
-  3:[['sq2',rep],['pu',8],['br',rep],['lu',8],['pl',25]],4:[['sq2',rep],['pu',rep-2],['lu',10],['bd',10],['pl2',30],['ck',12]]}[p];
- const B={1:[['bd',8],['lg',8],['mt',30]],2:[['lg',rep],['bd',rep],['br',rep],['pl',20]],
-  3:[['lg',rep],['pu',10],['sq2',rep],['pl',30],['ck',12]],4:[['lu',12],['pu',rep-2],['br',rep+3],['pl2',40],['bd',12]]}[p];
+ const A={1:[['slr',6],['qs',8],['heel',6],['bridge',8],['sts',6]],2:[['slr',rep],['qs',10],['heel',rep],['bridge',rep],['sts',rep]],
+  3:[['slr',rep],['qs',10],['heel',rep],['bridge',rep],['sts',rep]],4:[['slr',rep],['qs',10],['heel',rep],['bridge',rep],['sts',rep]]}[p];
+ const B={1:[['ham',20],['bridge',6],['sts',6]],2:[['ham',20],['bridge',rep],['sts',rep],['slr',rep]],
+  3:[['ham',25],['bridge',rep],['sts',rep],['heel',rep]],4:[['ham',30],['bridge',rep],['sts',rep],['slr',rep]]}[p];
  const kinds=['walk','A','walk','rest','B','walk','rest'];
  const k=kinds[dow];
  if(k==='walk')return{k:'walk',title:'مشي '+ar(walk)+' دقيقة',desc:p==1?'بخطوة هادية ومريحة. لو تعبت وقف وخد نفس، مفيش مشكلة.':p==2?'مشي بخطوة أسرع شوية. لازم تقدر تتكلم وانت ماشي.':'مشي سريع. كل ٥ دقايق زوّد السرعة ٣٠ ثانية.',walk,ex:[]};
  if(k==='rest')return{k:'rest',title:'راحة نشطة',desc:'تمدد ٥ دقايق ومشي خفيف لو حابب. الراحة جزء من الخطة.',ex:[]};
  const L=k==='A'?A:B;
- return{k,title:k==='A'?'تمارين الجسم (أ)':'تمارين الجسم (ب)',desc:ar(sets)+' جولات، ارتاح دقيقة بين كل جولة. ابدأ بتسخين ٣ دقايق مشي.',sets,ex:L.map(([id,n])=>[EX[id][0],n])};
+ return{k,title:k==='A'?'تمارين الجسم (أ)':'تمارين الجسم (ب)',desc:ar(sets)+' جولات، ارتاح دقيقة بين كل جولة. ابدأ بتسخين ٣ دقايق مشي. اضغط على أي تمرين تشوف شكله وإزاي تعمله.',sets,ex:L}
 }
 function curWeek(ds){return Math.floor((dayNum(ds)-dayNum(S.start))/7)+1}
 function curDow(ds){return ((dayNum(ds)-dayNum(S.start))%7+7)%7}
@@ -148,6 +154,65 @@ function lazy(){const L=dayInfo(today());if(!L.w){L.w=2;save();render();checkBad
 function addRew(){const n=$('#rn').value.trim(),c=+$('#rc').value;if(!n||!(c>0))return toast('اكتب المكافأة وعدد النقاط');S.rew=S.rew||[];S.rew.push({n,c});save();render()}
 function buy(i){const p=pts(),r=S.rew[i];if(p<r.c)return toast('محتاج '+ar(r.c-p)+' نقطة كمان');S.spent=(S.spent||0)+r.c;save();render();toast('🎁 استمتع: '+r.n)}
 function delRew(i){S.rew.splice(i,1);save();render()}
+/* ---------- exercise guide (original illustrations, drawn in code) ---------- */
+const SK='#eef2f7',SKS='#94a3b8',SHOE='#334155';
+function limb(a,b,w1,w2,fill=SK,stroke='none',sw=0){
+ const [x1,y1]=a,[x2,y2]=b;const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
+ const p=[[x1+nx*w1/2,y1+ny*w1/2],[x2+nx*w2/2,y2+ny*w2/2],[x2-nx*w2/2,y2-ny*w2/2],[x1-nx*w1/2,y1-ny*w1/2]];
+ return`<polygon points="${p.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/><circle cx="${x1}" cy="${y1}" r="${w1/2}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/><circle cx="${x2}" cy="${y2}" r="${w2/2}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+}
+const cut=(a,b,w1,w2,fill)=>limb(a,b,w1,w2,fill);
+function mus(a,b,w){ // worked muscle: red tapered overlay with a lighter core
+ return`<g opacity=".8">${limb(a,b,w*.7,w,'#dc2626','#b91c1c',0)}${limb([a[0]*.7+b[0]*.3,a[1]*.7+b[1]*.3],[a[0]*.3+b[0]*.7,a[1]*.3+b[1]*.7],w*.35,w*.45,'#f87171','none',0)}</g>`;
+}
+const head=(x,y,r=10)=>{const c=r*.35,hw=+Math.sqrt(r*r-c*c).toFixed(1);return`<circle cx="${x}" cy="${y}" r="${r}" fill="${SK}"/><path d="M${x-hw} ${y-c}A${r} ${r} 0 0 1 ${x+hw} ${y-c}Z" fill="#475569"/>`};
+const shoe=(x,y,rot=0)=>`<ellipse cx="${x}" cy="${y}" rx="9" ry="4.5" transform="rotate(${rot} ${x} ${y})" fill="${SHOE}"/>`;
+const arw=d=>`<path d="${d}" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round" marker-end="url(#ah)"/>`;
+const svg=(inner,fl=128)=>`<svg viewBox="0 0 240 142" width="100%" role="img"><defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker></defs><rect x="6" y="${fl}" width="228" height="8" rx="4" fill="#475569"/><g style="filter:drop-shadow(0 0 1.1px #475569) drop-shadow(0 0 .6px #475569)">${inner}</g></svg>`;
+const lyingTop=(shx=52,shy=111,hx=102,hy=111)=>head(30,107)+limb([shx,shy],[hx,hy],22,20)+limb([shx+2,shy+3],[shx+36,shy+6],9,7);
+const shorts=(a,b)=>cut(a,b,17,14,'#334155');
+const G={
+slr:{ar:'تمرين رفع الساق المستقيمة',en:'Straight Leg Raise',u:'مرة',rec:'٢ جولة × ٨ مرات لكل رجل',
+ f:svg(limb([102,111],[132,84],14,10,'#f1f5f9')+limb([132,84],[148,115],10,7,'#f1f5f9')+shoe(154,118)+
+  lyingTop()+limb([102,111],[158,86],15,11)+limb([158,86],[208,63],11,7)+shorts([102,111],[122,100])+mus([124,98],[156,86],12)+shoe(213,60,-30)+arw('M226,78L226,34')),
+ how:['نام على ضهرك وثني رجل واحدة وسيب القدم على الأرض.','شد عضلة الفخذ في الرجل التانية وخليها مستقيمة.','ارفعها لحد ما تبقى في نفس مستوى ركبة الرجل المثنية.','ثبت ٢ ثانية، ونزّلها ببطء.'],tip:'خلي الركبة مفرودة طول الوقت، وماتحبسش نفسك.'},
+qs:{ar:'تمرين قبض عضلات الفخذ',en:'Quad Sets',u:'مرة',rec:'٢ جولة × ١٠ مرات، ثبت ٥ ثواني',
+ f:svg(limb([102,112],[160,110],14,10,'#f1f5f9')+limb([160,110],[210,115],10,7,'#f1f5f9')+shoe(214,117,-8)+lyingTop(52,111,102,112)+
+  limb([102,112],[160,108],15,11)+limb([160,108],[208,115],11,7)+shorts([102,112],[122,110])+mus([124,109],[158,108],12)+shoe(213,117,-8)+
+  `<rect x="148" y="104" width="26" height="15" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>`+arw('M160,60L160,96')),
+ how:['نام على ضهرك والرجل مفرودة، ولف فوطة صغيرة وحطها تحت الركبة.','اضغط الركبة على الفوطة وشد عضلة الفخذ من فوق.','ثبت ٥ ثواني.','ارتاح وكرر.'],tip:'لازم تحس بالفخذ بيشد، مش بالركبة بتوجع.'},
+heel:{ar:'تمرين ثني الركبة',en:'Heel Slides',u:'مرة',rec:'٢ جولة × ٨ مرات لكل رجل',
+ f:svg(limb([102,112],[208,115],14,8,'#f1f5f9')+shoe(214,117,-8)+lyingTop(52,111,102,112)+
+  limb([102,111],[142,74],15,11)+limb([142,74],[166,114],11,7)+shorts([102,111],[122,93])+mus([124,92],[142,76],12)+shoe(171,118)+arw('M184,104Q202,80 180,62')),
+ how:['نام على ضهرك والرجلين مفرودين.','اسحب كعب رجل واحدة ناحية الجسم وهي على الأرض لحد ما الركبة تتثني.','ثبت ثانيتين.','رجّعها ببطء لحد ما تتفرد.'],tip:'اثني على قد ما تقدر من غير ألم، ومش لازم توصل لآخر مدى في الأول.'},
+bridge:{ar:'تمرين رفع الورك',en:'Glute Bridge',u:'مرة',rec:'٢ جولة × ٨ مرات',
+ f:svg(head(28,107)+limb([48,112],[112,86],22,20)+limb([50,116],[88,118],9,7)+limb([112,86],[154,80],16,11)+limb([154,80],[170,114],11,7)+shorts([112,86],[134,83])+mus([114,86],[152,81],13)+`<ellipse cx="112" cy="86" rx="13" ry="10" fill="#dc2626" opacity=".7"/>`+shoe(175,118)+arw('M112,62L112,26')),
+ how:['نام على ضهرك، الركبتين مثنيتين والقدمين على الأرض بعرض الحوض.','شد عضلات البطن والمؤخرة وارفع الورك لفوق.','خلي جسمك خط مستقيم من الكتف للركبة، وثبت ٣ ثواني.','نزّل ببطء.'],tip:'ماتقوّسش ضهرك زيادة، والرفع من الورك مش من الضهر.'},
+ham:{ar:'تمرين تمدد أوتار الركبة',en:'Hamstring Stretch',u:'ثانية',rec:'٣ مرات × ٢٠ ثانية لكل رجل',
+ f:svg(limb([74,114],[130,115],17,12)+limb([130,115],[180,116],12,8)+shorts([74,114],[100,115])+mus([100,117],[132,117],11)+
+  `<path d="M180 122 L190 92 L196 94 L192 122z" fill="${SHOE}"/>`+limb([74,108],[122,72],24,21)+head(136,60)+limb([120,76],[176,100],9,7)+arw('M142,34Q170,42 170,78')),
+ how:['اقعد على الأرض والرجلين مفرودين قدامك.','وطّي ضهرك لقدّام ببطء وحاول توصل بإيدك ناحية القدم.','وقف لما تحس بشد خفيف ورا الفخذ، وثبت ٢٠ ثانية.','ماتنطّش، وكمل تنفس عادي.'],tip:'لو مش بتوصل للقدم، استخدم فوطة حواليها. الشد الخفيف كفاية.'},
+sts:{ar:'الجلوس والوقوف',en:'Sit to Stand',u:'مرة',rec:'٢ جولة × ٨ مرات',
+ f:svg(`<rect x="36" y="88" width="56" height="7" rx="3" fill="#475569"/><rect x="36" y="46" width="6" height="48" rx="3" fill="#475569"/><rect x="40" y="95" width="5" height="33" fill="#475569"/><rect x="84" y="95" width="5" height="33" fill="#475569"/>`+
+  limb([68,84],[104,86],16,12)+limb([104,86],[108,122],12,8)+shoe(114,126)+limb([68,82],[68,48],22,20)+head(70,33)+shorts([68,84],[90,85])+mus([76,85],[102,86],12)+limb([66,52],[86,62],8,7)+limb([86,62],[62,66],7,6)+
+  limb([192,94],[188,124],12,8)+limb([192,94],[190,60],16,12)+shoe(196,127)+limb([190,60],[190,26],22,20)+head(192,14,9)+shorts([190,60],[191,76])+mus([191,64],[192,92],12)+limb([190,30],[206,44],8,7)+limb([206,44],[184,46],7,6)+arw('M140,108L140,52')),
+ how:['اقعد على طرف كرسي ثابت، الضهر مفرود والقدمين على الأرض بعرض الكتف.','قوم واقف ببطء وإيدك على صدرك من غير ما تسند.','واقف لحظة، وبعدها اقعد ببطء وبتحكم.','لو صعب، ارفع الكرسي بمخدة أو اسند بإيدك.'],tip:'خلي الركبة في اتجاه صوابعك، وماتسيبش نفسك تقع على الكرسي.'}
+};
+const GORDER=['slr','qs','heel','bridge','ham','sts'];
+const STOP='⚠️ لو حسيت بألم حاد أو وجع بيزيد وقف فورًا. شد خفيف في العضلة عادي. لو عندك مشكلة في الركبة أو القلب استشر دكتور قبل ما تبدأ.';
+function exRow(e){const g=G[e[0]];return`<div class="ex" style="cursor:pointer" onclick="location.hash='#ex-${e[0]}'"><span>${g.ar} <span class="muted">📖 ${g.en}</span></span><b>${ar(e[1])} ${g.u}</b></div>`}
+function vGuide(){
+ const cards=GORDER.map((k,i)=>{const g=G[k];return`<div class="gcard" onclick="location.hash='#ex-${k}'"><div class="ghead"><span class="gnum">${i+1}</span><div class="gname"><b>${g.ar}</b><span>${g.en}</span></div></div>${g.f}</div>`}).join('');
+ return shell(`<div class="gtitle"><div style="font-size:19px;font-weight:700">أفضل ٦ تمارين</div><div class="gpill">لخشونة الركبة</div><div class="gen">Best 6 Exercises for Knee Osteoarthritis</div></div>
+ <div class="ggrid">${cards}</div><div class="warnbox" style="margin-top:12px">${STOP}</div>`,'دليل التمارين','اضغط على أي تمرين لتفاصيله');
+}
+function vEx(k){
+ const g=G[k];if(!g){location.hash='#ex';return''}
+ return shell(`<div class="card"><button class="sec" onclick="location.hash='#ex'">→ رجوع للتمارين</button>
+ <h2 style="margin-top:12px">${g.ar}</h2><div class="muted">${g.en}</div>${g.f}
+ <p><span class="tag">${g.rec}</span></p><h3>إزاي تعمله</h3><ol style="padding-right:20px;margin:6px 0">${g.how.map(s=>`<li style="margin:6px 0">${s}</li>`).join('')}</ol>
+ <p class="muted">💡 ${g.tip}</p></div><div class="warnbox">${STOP}</div>`,g.ar,g.en);
+}
 /* ---------- views ---------- */
 let tab='today';
 let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(S&&!S.editing)render()});
@@ -157,13 +222,13 @@ function installCard(){if(matchMedia('(display-mode: standalone)').matches||navi
  return dp?'<div class="card"><button class="big" onclick="inst()">📲 ثبّت Healthy على موبايلك</button></div>':'<div class="card muted">لتثبيت التطبيق: من قائمة المتصفح (⋮ أو زر المشاركة) اختار «إضافة إلى الشاشة الرئيسية».</div>'}
 function shell(inner,title,sub){
  return`<header><h1>${title}</h1><p>${sub||''}</p></header><main>${inner}</main>
- <nav>${[['today','🏠','النهارده'],['plan','📅','الخطة'],['food','🥗','الأكل'],['prog','📈','تقدمي']].map(([k,i,l])=>`<a href="#${k}" class="${tab===k?'on':''}"><b>${i}</b>${l}</a>`).join('')}</nav>`;
+ <nav>${[['today','🏠','النهارده'],['plan','📅','الخطة'],['ex','🧘','التمارين'],['food','🥗','الأكل'],['prog','📈','تقدمي']].map(([k,i,l])=>`<a href="#${k}" class="${tab===k?'on':''}"><b>${i}</b>${l}</a>`).join('')}</nav>`;
 }
 function vToday(){
  const ds=today(),L=dayInfo(ds),w=curWeek(ds),P=plan(w,curDow(ds)),N=calc(),s=stats();
  const mealsDone=L.meals.filter(Boolean).length;
  const score=Math.round(((L.w?40:0)+Math.min(L.water,8)/8*30+mealsDone/4*30));
- const ex=P.ex.length?`<h3>التمارين</h3>`+P.ex.map(e=>`<div class="ex"><span>${e[0]}</span><b>${ar(e[1])} ${/ثواني/.test(e[0])||/بلانك/.test(e[0])?'ثانية':'مرة'}</b></div>`).join(''):'';
+ const ex=P.ex.length?`<h3>التمارين</h3>`+P.ex.map(exRow).join(''):'';
  const names=['فطار','غدا','سناك','عشا'];
  const inner=`
  ${installCard()}<div class="card" style="background:#fff7e0"><b>${motMsg(s,L)}</b></div>
@@ -184,7 +249,7 @@ function vPlan(){
  const names=['١','٢','٣','٤','٥','٦','٧'];
  const phases=[['١','أسبوع ١ إلى ٣','مشي خفيف وتمارين بسيطة جدًا. الهدف تعود جسمك على الحركة.'],['٢','أسبوع ٤ إلى ٦','مشي أطول وتمارين جسم ٢ مرة في الأسبوع.'],['٣','أسبوع ٧ إلى ٩','مشي سريع وتمارين أقوى.'],['٤','أسبوع ١٠ إلى ١٢','أعلى مستوى. بعده كمل بنفس الأسلوب.']];
  const inner=`<div class="card"><h2>أسبوع ${ar(wk)} من ١٢</h2><div class="days">${week.map(x=>`<div class="${x.date===ds?'today':''} ${(S.log[x.date]||{}).w?'done':''}">${names[x.d]}<br>${x.P.k==='walk'?'🚶':x.P.k==='rest'?'🧘':'💪'}</div>`).join('')}</div></div>`+
- week.map(x=>`<div class="card"><div class="row sp"><b>يوم ${names[x.d]} - ${x.P.title}</b>${x.date===ds?'<span class="tag">النهارده</span>':''}</div><p class="muted">${x.P.desc}</p>${x.P.ex.map(e=>`<div class="ex"><span>${e[0]}</span><b>${ar(e[1])}</b></div>`).join('')}</div>`).join('')+
+ week.map(x=>`<div class="card"><div class="row sp"><b>يوم ${names[x.d]} - ${x.P.title}</b>${x.date===ds?'<span class="tag">النهارده</span>':''}</div><p class="muted">${x.P.desc}</p>${x.P.ex.map(exRow).join('')}</div>`).join('')+
  `<div class="card"><h2>مراحل الخطة</h2>${phases.map(p=>`<p><b>المرحلة ${p[0]}:</b> ${p[1]}<br><span class="muted">${p[2]}</span></p>`).join('')}</div>
  <div class="warnbox">⚠️ الخطة عامة وللأصحاء. لو عندك ضغط أو سكر أو مشاكل قلب أو مفاصل، أو حسيت بألم في الصدر أو دوخة، اتوقف واستشر دكتور قبل ما تكمل.</div>`;
  return shell(inner,'خطة التمرين','١٢ أسبوع، تدريجية وبدون جيم');
@@ -251,9 +316,9 @@ function start(){
 function edit(){S.editing=1;render()}
 function reset(){if(confirm('هتمسح كل بياناتك وتبدأ من الأول. متأكد؟')){localStorage.removeItem(KEY);S=null;location.hash='';render()}}
 function render(){
- tab=(location.hash||'#today').slice(1);if(!['today','plan','food','prog'].includes(tab))tab='today';
+ tab=(location.hash||'#today').slice(1);let exid=null;if(tab.startsWith('ex-')){exid=tab.slice(3);tab='ex'}if(!['today','plan','ex','food','prog'].includes(tab))tab='today';
  if(!S||S.editing){if(S)delete S.editing;$('#app').innerHTML=vOnb();return}
- $('#app').innerHTML={today:vToday,plan:vPlan,food:vFood,prog:vProg}[tab]();window.scrollTo(0,0);
+ $('#app').innerHTML=exid?vEx(exid):{today:vToday,plan:vPlan,ex:vGuide,food:vFood,prog:vProg}[tab]();window.scrollTo(0,0);
 }
 addEventListener('hashchange',render);render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
