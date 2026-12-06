@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d4ed8">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Healthy">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>Healthy</title>
 <style>
 :root{--g:#1d4ed8;--g2:#3b82f6;--bg:#f3f6fb;--c:#fff;--t:#13243d;--m:#5f6f85;--o:#f59e0b;--r:#e11d48;--b:#d9e2f2}
@@ -253,7 +256,7 @@ function render(){
  $('#app').innerHTML={today:vToday,plan:vPlan,food:vFood,prog:vProg}[tab]();window.scrollTo(0,0);
 }
 addEventListener('hashchange',render);render();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
 </script>
 </body>
 </html>
