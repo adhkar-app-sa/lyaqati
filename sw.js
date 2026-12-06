@@ -1,6 +1,6 @@
 // Healthy PWA service worker.
-const CACHE = 'healthy-pwa-v6';
-const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './hx-slr.webp', './hx-qs.webp', './hx-heel.webp', './hx-bridge.webp', './hx-ham.webp', './hx-sts.webp'];
+const CACHE = 'healthy-pwa-v7';
+const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './hx-slr.webp', './hx-qs.webp', './hx-heel.webp', './hx-bridge.webp', './hx-ham.webp', './hx-sts.webp', './hy-slr.webp', './hy-qs.webp', './hy-heel.webp', './hy-bridge.webp', './hy-ham.webp', './hy-sts.webp', './hz-slr-mid.webp', './hz-heel-mid.webp', './hz-bridge-mid.webp', './hz-ham-mid.webp', './hz-sts-mid.webp', './hz-sts-end.webp'];
 
 self.addEventListener('install', (e) => {
     e.waitUntil(caches.open(CACHE).then((c) => Promise.all(PRECACHE.map((u) => fetch(new Request(u, { cache: 'reload' })).then((r) => { if (!r.ok) throw new Error(u); return c.put(u, r); })))).then(() => self.skipWaiting()));
