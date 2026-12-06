@@ -50,7 +50,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;b
 .gcard{background:#fff;border:1px solid #cfdcf3;border-radius:14px;padding:8px;cursor:pointer}
 .ghead{display:flex;align-items:center;gap:6px;direction:rtl}
 .gnum{flex:none;width:24px;height:24px;border-radius:50%;background:#1d4ed8;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
-.gname{flex:1;background:#dbe7fe;border-radius:10px;padding:4px 6px;text-align:center;line-height:1.25}.gname b{display:block;font-size:12px;color:#13243d}.gname span{font-size:10.5px;color:#1d4ed8}
+.fig{width:100%;display:block;border-radius:10px;background:#fff}.gname{flex:1;background:#dbe7fe;border-radius:10px;padding:4px 6px;text-align:center;line-height:1.25}.gname b{display:block;font-size:12px;color:#13243d}.gname span{font-size:10.5px;color:#1d4ed8}
 .gtitle{text-align:center;margin-bottom:12px}.gpill{display:inline-block;background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-radius:14px;padding:6px 26px;font-size:20px;font-weight:700;margin:6px 0}.gen{font-size:12px;color:#1d4ed8;border-top:1px solid #cfdcf3;border-bottom:1px solid #cfdcf3;padding:4px 0;margin-top:4px;direction:ltr}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#13243d;color:#fff;padding:10px 16px;border-radius:12px;z-index:9;font-size:14px}
 </style>
@@ -173,29 +173,22 @@ const lyingTop=(shx=52,shy=111,hx=102,hy=111)=>head(30,107)+limb([shx,shy],[hx,h
 const shorts=(a,b)=>cut(a,b,17,14,'#334155');
 const G={
 slr:{ar:'تمرين رفع الساق المستقيمة',en:'Straight Leg Raise',u:'مرة',rec:'٢ جولة × ٨ مرات لكل رجل',
- f:svg(limb([102,111],[132,84],14,10,'#f1f5f9')+limb([132,84],[148,115],10,7,'#f1f5f9')+shoe(154,118)+
-  lyingTop()+limb([102,111],[158,86],15,11)+limb([158,86],[208,63],11,7)+shorts([102,111],[122,100])+mus([124,98],[156,86],12)+shoe(213,60,-30)+arw('M226,78L226,34')),
+ f:`<img class="fig" src="./hx-slr.webp" alt="" loading="lazy">`,
  how:['نام على ضهرك وثني رجل واحدة وسيب القدم على الأرض.','شد عضلة الفخذ في الرجل التانية وخليها مستقيمة.','ارفعها لحد ما تبقى في نفس مستوى ركبة الرجل المثنية.','ثبت ٢ ثانية، ونزّلها ببطء.'],tip:'خلي الركبة مفرودة طول الوقت، وماتحبسش نفسك.'},
 qs:{ar:'تمرين قبض عضلات الفخذ',en:'Quad Sets',u:'مرة',rec:'٢ جولة × ١٠ مرات، ثبت ٥ ثواني',
- f:svg(limb([102,112],[160,110],14,10,'#f1f5f9')+limb([160,110],[210,115],10,7,'#f1f5f9')+shoe(214,117,-8)+lyingTop(52,111,102,112)+
-  limb([102,112],[160,108],15,11)+limb([160,108],[208,115],11,7)+shorts([102,112],[122,110])+mus([124,109],[158,108],12)+shoe(213,117,-8)+
-  `<rect x="148" y="104" width="26" height="15" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>`+arw('M160,60L160,96')),
+ f:`<img class="fig" src="./hx-qs.webp" alt="" loading="lazy">`,
  how:['نام على ضهرك والرجل مفرودة، ولف فوطة صغيرة وحطها تحت الركبة.','اضغط الركبة على الفوطة وشد عضلة الفخذ من فوق.','ثبت ٥ ثواني.','ارتاح وكرر.'],tip:'لازم تحس بالفخذ بيشد، مش بالركبة بتوجع.'},
 heel:{ar:'تمرين ثني الركبة',en:'Heel Slides',u:'مرة',rec:'٢ جولة × ٨ مرات لكل رجل',
- f:svg(limb([102,112],[208,115],14,8,'#f1f5f9')+shoe(214,117,-8)+lyingTop(52,111,102,112)+
-  limb([102,111],[142,74],15,11)+limb([142,74],[166,114],11,7)+shorts([102,111],[122,93])+mus([124,92],[142,76],12)+shoe(171,118)+arw('M184,104Q202,80 180,62')),
+ f:`<img class="fig" src="./hx-heel.webp" alt="" loading="lazy">`,
  how:['نام على ضهرك والرجلين مفرودين.','اسحب كعب رجل واحدة ناحية الجسم وهي على الأرض لحد ما الركبة تتثني.','ثبت ثانيتين.','رجّعها ببطء لحد ما تتفرد.'],tip:'اثني على قد ما تقدر من غير ألم، ومش لازم توصل لآخر مدى في الأول.'},
 bridge:{ar:'تمرين رفع الورك',en:'Glute Bridge',u:'مرة',rec:'٢ جولة × ٨ مرات',
- f:svg(head(28,107)+limb([48,112],[112,86],22,20)+limb([50,116],[88,118],9,7)+limb([112,86],[154,80],16,11)+limb([154,80],[170,114],11,7)+shorts([112,86],[134,83])+mus([114,86],[152,81],13)+`<ellipse cx="112" cy="86" rx="13" ry="10" fill="#dc2626" opacity=".7"/>`+shoe(175,118)+arw('M112,62L112,26')),
+ f:`<img class="fig" src="./hx-bridge.webp" alt="" loading="lazy">`,
  how:['نام على ضهرك، الركبتين مثنيتين والقدمين على الأرض بعرض الحوض.','شد عضلات البطن والمؤخرة وارفع الورك لفوق.','خلي جسمك خط مستقيم من الكتف للركبة، وثبت ٣ ثواني.','نزّل ببطء.'],tip:'ماتقوّسش ضهرك زيادة، والرفع من الورك مش من الضهر.'},
 ham:{ar:'تمرين تمدد أوتار الركبة',en:'Hamstring Stretch',u:'ثانية',rec:'٣ مرات × ٢٠ ثانية لكل رجل',
- f:svg(limb([74,114],[130,115],17,12)+limb([130,115],[180,116],12,8)+shorts([74,114],[100,115])+mus([100,117],[132,117],11)+
-  `<path d="M180 122 L190 92 L196 94 L192 122z" fill="${SHOE}"/>`+limb([74,108],[122,72],24,21)+head(136,60)+limb([120,76],[176,100],9,7)+arw('M142,34Q170,42 170,78')),
+ f:`<img class="fig" src="./hx-ham.webp" alt="" loading="lazy">`,
  how:['اقعد على الأرض والرجلين مفرودين قدامك.','وطّي ضهرك لقدّام ببطء وحاول توصل بإيدك ناحية القدم.','وقف لما تحس بشد خفيف ورا الفخذ، وثبت ٢٠ ثانية.','ماتنطّش، وكمل تنفس عادي.'],tip:'لو مش بتوصل للقدم، استخدم فوطة حواليها. الشد الخفيف كفاية.'},
 sts:{ar:'الجلوس والوقوف',en:'Sit to Stand',u:'مرة',rec:'٢ جولة × ٨ مرات',
- f:svg(`<rect x="36" y="88" width="56" height="7" rx="3" fill="#475569"/><rect x="36" y="46" width="6" height="48" rx="3" fill="#475569"/><rect x="40" y="95" width="5" height="33" fill="#475569"/><rect x="84" y="95" width="5" height="33" fill="#475569"/>`+
-  limb([68,84],[104,86],16,12)+limb([104,86],[108,122],12,8)+shoe(114,126)+limb([68,82],[68,48],22,20)+head(70,33)+shorts([68,84],[90,85])+mus([76,85],[102,86],12)+limb([66,52],[86,62],8,7)+limb([86,62],[62,66],7,6)+
-  limb([192,94],[188,124],12,8)+limb([192,94],[190,60],16,12)+shoe(196,127)+limb([190,60],[190,26],22,20)+head(192,14,9)+shorts([190,60],[191,76])+mus([191,64],[192,92],12)+limb([190,30],[206,44],8,7)+limb([206,44],[184,46],7,6)+arw('M140,108L140,52')),
+ f:`<img class="fig" src="./hx-sts.webp" alt="" loading="lazy">`,
  how:['اقعد على طرف كرسي ثابت، الضهر مفرود والقدمين على الأرض بعرض الكتف.','قوم واقف ببطء وإيدك على صدرك من غير ما تسند.','واقف لحظة، وبعدها اقعد ببطء وبتحكم.','لو صعب، ارفع الكرسي بمخدة أو اسند بإيدك.'],tip:'خلي الركبة في اتجاه صوابعك، وماتسيبش نفسك تقع على الكرسي.'}
 };
 const GORDER=['slr','qs','heel','bridge','ham','sts'];

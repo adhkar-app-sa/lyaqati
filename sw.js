@@ -1,6 +1,6 @@
 // Healthy PWA service worker.
-const CACHE = 'healthy-pwa-v5';
-const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'healthy-pwa-v6';
+const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './hx-slr.webp', './hx-qs.webp', './hx-heel.webp', './hx-bridge.webp', './hx-ham.webp', './hx-sts.webp'];
 
 self.addEventListener('install', (e) => {
     e.waitUntil(caches.open(CACHE).then((c) => Promise.all(PRECACHE.map((u) => fetch(new Request(u, { cache: 'reload' })).then((r) => { if (!r.ok) throw new Error(u); return c.put(u, r); })))).then(() => self.skipWaiting()));
