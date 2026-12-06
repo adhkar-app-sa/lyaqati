@@ -147,6 +147,11 @@ function buy(i){const p=pts(),r=S.rew[i];if(p<r.c)return toast('محتاج '+ar(
 function delRew(i){S.rew.splice(i,1);save();render()}
 /* ---------- views ---------- */
 let tab='today';
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(S&&!S.editing)render()});
+addEventListener('appinstalled',()=>{dp=null;render()});
+function inst(){if(dp){dp.prompt();dp=null}}
+function installCard(){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return'';
+ return dp?'<div class="card"><button class="big" onclick="inst()">📲 ثبّت Healthy على موبايلك</button></div>':'<div class="card muted">لتثبيت التطبيق: من قائمة المتصفح (⋮ أو زر المشاركة) اختار «إضافة إلى الشاشة الرئيسية».</div>'}
 function shell(inner,title,sub){
  return`<header><h1>${title}</h1><p>${sub||''}</p></header><main>${inner}</main>
  <nav>${[['today','🏠','النهارده'],['plan','📅','الخطة'],['food','🥗','الأكل'],['prog','📈','تقدمي']].map(([k,i,l])=>`<a href="#${k}" class="${tab===k?'on':''}"><b>${i}</b>${l}</a>`).join('')}</nav>`;
@@ -158,7 +163,7 @@ function vToday(){
  const ex=P.ex.length?`<h3>التمارين</h3>`+P.ex.map(e=>`<div class="ex"><span>${e[0]}</span><b>${ar(e[1])} ${/ثواني/.test(e[0])||/بلانك/.test(e[0])?'ثانية':'مرة'}</b></div>`).join(''):'';
  const names=['فطار','غدا','سناك','عشا'];
  const inner=`
- <div class="card" style="background:#fff7e0"><b>${motMsg(s,L)}</b></div>
+ ${installCard()}<div class="card" style="background:#fff7e0"><b>${motMsg(s,L)}</b></div>
  <div class="card"><div class="row sp"><b>نقاط اليوم</b><b style="color:var(--g)">${ar(score)}٪</b></div><div class="bar" style="margin-top:8px"><i style="width:${score}%"></i></div></div>
  <div class="row" style="margin-bottom:12px"><div class="stat"><b>${ar(s.streak)} 🔥</b><span>أيام متتالية</span></div><div class="stat"><b>${ar(s.tot)}</b><span>تمرين خلصته</span></div><div class="stat"><b>${ar(pts())}</b><span>نقطة</span></div></div>
  <div class="card"><h2>تمرين النهارده</h2><span class="tag">المرحلة ${ar(phase(w))}</span><span class="tag">${P.title}</span>
