@@ -95,6 +95,10 @@ h1,h2,h3,.gpill{font-weight:800}
 .rl span{flex:1}
 .ck{flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;background:#e6f0fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82e6' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat}
 button,input,select,textarea{font-family:inherit}
+.cel{position:fixed;inset:0;z-index:9000;background:rgba(241,246,251,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden}
+.cel .cf{position:absolute;inset:0;pointer-events:none}.cel .cf i{position:absolute;top:-40px;font-style:normal;font-size:26px;animation:fall 3.2s linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(300deg)}}
+.pbar{display:block;height:8px;border-radius:6px;background:#e6f0fc;margin-top:6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--g);border-radius:6px}
 </style>
 </head>
 <body><div id="splash"><svg class="dc" viewBox="0 0 390 780" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(48 70) rotate(-14) scale(1.0833333333333333) translate(-12 -12)" fill="#fff" opacity="0.75"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 2.8 4.5 6.4 4.5c2.2 0 3.7 1.2 5.6 3.2 1.9-2 3.4-3.2 5.6-3.2 3.6 0 5.5 3.8 4 7.2C19.500 16.400 12 21 12 21z"/></g><g transform="translate(330 110) rotate(12) scale(0.75) translate(-12 -12)" fill="#8ec5f0" opacity="0.8"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 2.8 4.5 6.4 4.5c2.2 0 3.7 1.2 5.6 3.2 1.9-2 3.4-3.2 5.6-3.2 3.6 0 5.5 3.8 4 7.2C19.500 16.400 12 21 12 21z"/></g><g transform="translate(300 40) rotate(8) scale(0.5) translate(-12 -12)" fill="#fff" opacity="0.7"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 2.8 4.5 6.4 4.5c2.2 0 3.7 1.2 5.6 3.2 1.9-2 3.4-3.2 5.6-3.2 3.6 0 5.5 3.8 4 7.2C19.500 16.400 12 21 12 21z"/></g><g transform="translate(80 150) rotate(-8) scale(0.5) translate(-12 -12)" fill="#8ec5f0" opacity="0.7"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 2.8 4.5 6.4 4.5c2.2 0 3.7 1.2 5.6 3.2 1.9-2 3.4-3.2 5.6-3.2 3.6 0 5.5 3.8 4 7.2C19.500 16.400 12 21 12 21z"/></g><g transform="translate(45 610) rotate(10) scale(0.9166666666666666) translate(-12 -12)" fill="#8ec5f0" opacity="0.75"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 2.8 4.5 6.4 4.5c2.2 0 3.7 1.2 5.6 3.2 1.9-2 3.4-3.2 5.6-3.2 3.6 0 5.5 3.8 4 7.2C19.500 16.400 12 21 12 21z"/></g><g transform="translate(335 650) rotate(-12) scale(1.1666666666666667) translate(-12 -12)" fill="#fff" opacity="0.8"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 2.8 4.5 6.4 4.5c2.2 0 3.7 1.2 5.6 3.2 1.9-2 3.4-3.2 5.6-3.2 3.6 0 5.5 3.8 4 7.2C19.500 16.400 12 21 12 21z"/></g><g transform="translate(300 560) rotate(6) scale(0.5416666666666666) translate(-12 -12)" fill="#fff" opacity="0.7"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 2.8 4.5 6.4 4.5c2.2 0 3.7 1.2 5.6 3.2 1.9-2 3.4-3.2 5.6-3.2 3.6 0 5.5 3.8 4 7.2C19.500 16.400 12 21 12 21z"/></g><g transform="translate(100 700) rotate(-6) scale(0.5833333333333334) translate(-12 -12)" fill="#fff" opacity="0.7"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 2.8 4.5 6.4 4.5c2.2 0 3.7 1.2 5.6 3.2 1.9-2 3.4-3.2 5.6-3.2 3.6 0 5.5 3.8 4 7.2C19.500 16.400 12 21 12 21z"/></g><g transform="translate(350 430) rotate(10) scale(0.5833333333333334) translate(-12 -12)" fill="#8ec5f0" opacity="0.7"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 2.8 4.5 6.4 4.5c2.2 0 3.7 1.2 5.6 3.2 1.9-2 3.4-3.2 5.6-3.2 3.6 0 5.5 3.8 4 7.2C19.500 16.400 12 21 12 21z"/></g><g transform="translate(30 330) rotate(-10) scale(0.5833333333333334) translate(-12 -12)" fill="#fff" opacity="0.75"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 2.8 4.5 6.4 4.5c2.2 0 3.7 1.2 5.6 3.2 1.9-2 3.4-3.2 5.6-3.2 3.6 0 5.5 3.8 4 7.2C19.500 16.400 12 21 12 21z"/></g><path d="M110 60 h27.0 l9.0 -19.8 l14.4 39.6 l10.799999999999999 -28.8 l7.2 9.0 h12.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><path d="M230 150 h24.0 l8.0 -17.6 l12.8 35.2 l9.6 -25.6 l6.4 8.0 h11.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/><path d="M20 520 h30.0 l10.0 -22.0 l16.0 44.0 l12.0 -32.0 l8.0 10.0 h14.0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><path d="M250 720 h30.0 l10.0 -22.0 l16.0 44.0 l12.0 -32.0 l8.0 10.0 h14.0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/><path d="M12 410 h18.0 l6.0 -13.200000000000001 l9.600000000000001 26.400000000000002 l7.199999999999999 -19.200000000000003 l4.800000000000001 6.0 h8.399999999999999" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/></svg><img class="lg" src="./icon-192.png" alt=""><div class="nm">Healthy</div><div class="sb">صحتك خطوة بخطوة</div></div>
@@ -117,6 +121,7 @@ function clean(o){
  if(Array.isArray(o.weights))r.weights=o.weights.filter(x=>x&&DK.test(x.d)&&isFinite(+x.kg)).slice(-800).map(x=>({d:x.d,kg:+x.kg}));
  if(Array.isArray(o.badges))r.badges=o.badges.filter(b=>typeof b==='string'||typeof b==='number').slice(0,200).map(b=>typeof b==='number'?b:txt(b,40));
  if(Array.isArray(o.runs))r.runs=o.runs.filter(x=>x&&DK.test(x.d)).slice(-500).map(x=>({d:x.d,k:x.k==='run'?'run':'walk',s:Math.max(0,Math.min(86400,num(x.s))),m:Math.max(0,Math.min(300000,num(x.m))),t:Math.max(0,Math.min(500000,num(x.t)))}));
+ if(Array.isArray(o.stg))r.stg=[...new Set(o.stg.map(Number).filter(n=>n>=1&&n<=4))];
  if(Array.isArray(o.rew))r.rew=o.rew.filter(x=>x&&x.n).slice(0,100).map(x=>({n:txt(x.n,60),c:Math.max(1,num(x.c,1))}));
  for(const k of Object.keys(o))if(!(k in r)&&k!=='editing'&&/^[a-zA-Z_]{1,20}$/.test(k)&&(typeof o[k]==='number'||typeof o[k]==='string'))r[k]=typeof o[k]==='string'?txt(o[k],40):o[k];
  return r}
@@ -186,25 +191,28 @@ function stats(){
  const mealDays=days.filter(k=>mc(S.log[k])>=4).length;
  const ws=S.weights.slice().sort((a,b)=>a.d<b.d?-1:1);
  const lost=ws.length?ws[0].kg-ws[ws.length-1].kg:0;
- return{tot,streak,best,waterDays,mealDays,lost,ws}
+ const km=(S.runs||[]).reduce((a,r)=>a+r.m,0)/1000;
+ return{tot,streak,best,waterDays,mealDays,lost,ws,km}
 }
 function isoOf(n){const d=new Date(n*864e5);return d.toISOString().slice(0,10)}
 const BADGES=[
  ['🌱','أول تمرين',s=>s.tot>=1],['🔥','3 أيام متتالية',s=>s.best>=3],['⚡','أسبوع كامل',s=>s.best>=7],['🏅','14 يوماً متتالياً',s=>s.best>=14],
  ['💪','10 تمارين',s=>s.tot>=10],['🏆','30 تمريناً',s=>s.tot>=30],['💧','7 أيام بشرب الماء كاملاً',s=>s.waterDays>=7],['🥗','5 أيام بأكل منضبط',s=>s.mealDays>=5],
- ['⚖️','خسرت 1 كيلوغرام',s=>s.lost>=1],['🎯','خسرت 3 كيلوغرامات',s=>s.lost>=3],['🌟','خسرت 5 كيلوغرامات',s=>s.lost>=5],['👑','خسرت 10 كيلوغرامات',s=>s.lost>=10]
+ ['⚖️','خسرت 1 كيلوغرام',s=>s.lost>=1],['🎯','خسرت 3 كيلوغرامات',s=>s.lost>=3],['🌟','خسرت 5 كيلوغرامات',s=>s.lost>=5],['👑','خسرت 10 كيلوغرامات',s=>s.lost>=10],
+ ['👟','5 كيلومترات مشي أو جري',s=>s.km>=5],['🛣️','25 كيلومتراً',s=>s.km>=25],['🗺️','50 كيلومتراً',s=>s.km>=50],['🚀','100 كيلومتر',s=>s.km>=100]
 ];
 function checkBadges(){
  const s=stats();S.badges=S.badges||[];let n=null;
  BADGES.forEach(b=>{if(b[2](s)&&!S.badges.includes(b[1])){S.badges.push(b[1]);n=b}});
  if(n){save();toast('🎉 إنجاز جديد: '+n[1])}
+ checkStages();
 }
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
 
 const MOT=['أصعب خطوة هي البداية، وقد بدأت.','لا يلزمك الكمال، بل الاستمرار.','عشر دقائق خير من لا شيء.','الكسل ينتصر حين تطيل التفكير. ارتدِ حذاءك وامشِ.','جسمك سيشكرك بعد أسبوعين، فواصل.','كل يوم تلتزم فيه يزيد ثقتك بنفسك.','المطلوب اليوم ألّا تنقطع سلسلتك.','من بدأ بخمس دقائق من المشي يكمل غالباً عشرين.','أنت أقوى من مزاجك اليوم.','النتائج تأتي من الأيام العادية لا من اليوم المثالي.'];
 const LV=[[0,'مبتدئ 🌱'],[100,'نشيط 🚶'],[300,'ملتزم 💪'],[700,'محارب 🔥'],[1500,'بطل 🏆'],[3000,'أسطورة 👑']];
 function pts(){let p=0;for(const k in S.log){const x=S.log[k];p+=(x.w==2?15:x.w?30:0)+Math.min(x.water,8)*2+mc(x)*5}
- const st=stats();p+=st.best*5+(S.badges||[]).length*25;return p-(S.spent||0)}
+ const st=stats();p+=st.best*5+(S.badges||[]).length*25+stageBonus();return p-(S.spent||0)}
 function lvl(p){let i=0;LV.forEach((l,j)=>{if(p+(S.spent||0)>=l[0])i=j});return i}
 function motMsg(s,L){
  if(L.w)return'🎉 أحسنت يا بطل! أنهيت تمرين اليوم. استمتع بالراحة.';
@@ -380,6 +388,7 @@ function vPlan(){
  const names=['1','2','3','4','5','6','7'];
  const phases=[['1','أسبوع 1 إلى 3','مشي خفيف وتمارين بسيطة جداً. الهدف أن يعتاد جسمك على الحركة.'],['2','أسبوع 4 إلى 6','مشي أطول وتمارين تقوية 3 مرات أسبوعياً.'],['3','أسبوع 7 إلى 9','مشي سريع وتمارين أقوى.'],['4','أسبوع 10 إلى 12','أعلى مستوى. بعده واصل بالأسلوب نفسه.']];
  const inner=`<div class="card"><h2>أسبوع ${ar(wk)} من 12</h2><div class="days">${week.map(x=>`<div class="${x.date===ds?'today':''} ${(S.log[x.date]||{}).w?'done':''}">${names[x.d]}<br>${x.P.k==='walk'?'🚶':x.P.k==='rest'?'🧘':'💪'}</div>`).join('')}</div></div>`+
+ stageCard()+
  week.map(x=>`<div class="card"><div class="row sp"><b>يوم ${names[x.d]} - ${x.P.title}</b>${x.date===ds?'<span class="tag">اليوم</span>':''}</div><p class="muted">${x.P.desc}</p>${x.P.ex.map(exRow).join('')}</div>`).join('')+
  `<div class="card"><h2>مراحل الخطة</h2>${phases.map(p=>`<p><b>المرحلة ${p[0]}:</b> ${p[1]}<br><span class="muted">${p[2]}</span></p>`).join('')}</div>
  <div class="warnbox">⚠️ الخطة عامة وموجّهة للأصحاء. إن كنت تعاني من الضغط أو السكري أو مشكلات القلب أو المفاصل، أو شعرت بألم في الصدر أو دوار، فتوقف واستشر الطبيب قبل المتابعة.</div>`;
@@ -427,6 +436,7 @@ function vProg(){
  const done=Object.keys(S.log).filter(k=>S.log[k].w).length;
  const P0=pts(),li=lvl(P0),nx=LV[li+1],rew=S.rew||[];
  const inner=insights()+`<div class="card"><h2>مستواك: ${LV[li][1]}</h2><p class="muted">${ar(P0)} نقطة متاحة${nx?' - المتبقي '+ar(nx[0]-P0-(S.spent||0))+' نقطة للمستوى التالي':''}</p><div class="bar"><i style="width:${nx?Math.min(100,(P0+(S.spent||0)-LV[li][0])/(nx[0]-LV[li][0])*100):100}%"></i></div></div>
+ ${stageCard()}
  <div class="card"><h2>مكافآتي 🎁</h2><p class="muted">حدّد مكافأة تحبها وعدد نقاطها، وإذا جمعت النقاط فاستمتع بها دون شعور بالذنب.</p>
  ${rew.map((r,i)=>`<div class="ex"><span>${esc(r.n)}</span><span><button class="sec" onclick="buy(${i})">${ar(r.c)} نقطة</button> <button class="warn" onclick="delRew(${i})">✕</button></span></div>`).join('')||'<p class="muted">لا توجد مكافآت بعد. مثال: فيلم، كوب قهوة، شراء شيء صغير.</p>'}
  <div class="row" style="margin-top:8px"><input id="rn" maxlength="60" placeholder="مثال: نزهة مع الأولاد"><input id="rc" type="number" inputmode="numeric" placeholder="نقاط" style="width:90px"></div><button class="sec big" style="margin-top:8px" onclick="addRew()">إضافة مكافأة</button></div>
@@ -539,6 +549,28 @@ function vRun(){
  ${hist}
  <div class="card muted"><b>ملاحظات عن الدقة</b><br>المسافة من GPS ودقتها جيدة في الأماكن المفتوحة، وتقل بين المباني العالية أو داخل المنازل. الخطوات من حساس الحركة تقريبية (عادةً ±10 إلى 20 بالمئة)، وعند ضعف الحساس تُقدَّر من المسافة وطولك. لا يعمل التتبّع بشاشة مغلقة.</div></main>`}
 function runBack(){RUNDONE=null;RUNMSG='';location.hash='#today'}
+
+
+/* ===== Stage prizes ===== */
+const STG_NEED=12;
+const STG=[
+ {n:1,tr:'🥉',nm:'نجمة برونزية',b:100,r:['نزهة أو فيلم تحبه 🎬',100]},
+ {n:2,tr:'🥈',nm:'نجمة فضية',b:150,r:['ملابس رياضية جديدة أو هدية صغيرة 🛍️',250]},
+ {n:3,tr:'🥇',nm:'نجمة ذهبية',b:200,r:['يوم راحة كامل بلا شعور بالذنب 🛋️',400]},
+ {n:4,tr:'🏆',nm:'كأس البطل',b:300,r:['هدية كبيرة تختارها لنفسك 🎁',600]}
+];
+function stageCount(n){let c=0;for(const d in S.log){if(!S.log[d].w)continue;const w=curWeek(d);if(w>=1&&w<=12&&phase(w)===n)c++}return c}
+function stageDone(n){return stageCount(n)>=STG_NEED}
+function stageBonus(){return STG.reduce((a,g)=>a+(stageDone(g.n)?g.b:0),0)}
+function celebrate(g){const d=document.createElement('div');d.className='cel';
+ d.innerHTML='<div class="cf">'+Array.from({length:22},(_,i)=>`<i style="left:${(i*4.6+3)%100}%;animation-delay:${(i%7)*0.18}s">${['🎉','⭐','💙','✨'][i%4]}</i>`).join('')+`</div><div style="font-size:84px">${g.tr}</div><h2 style="margin:8px 0">أكملت المرحلة ${ar(g.n)}!</h2><div style="font-size:21px;font-weight:800;color:var(--g)">${esc(g.nm)}</div><p class="muted" style="margin:10px 0 4px">حصلت على ${ar(g.b)} نقطة إضافية</p><p class="muted">وأضفنا لك مكافأة في «مكافآتي»:<br><b>${esc(g.r[0])}</b></p><button style="margin-top:16px;padding:13px 34px">رائع!</button>`;
+ d.onclick=e=>{if(e.target.tagName==='BUTTON'||e.target===d)d.remove()};document.body.appendChild(d)}
+function checkStages(){S.stg=S.stg||[];let g0=null;
+ STG.forEach(g=>{if(stageDone(g.n)&&!S.stg.includes(g.n)){S.stg.push(g.n);S.rew=S.rew||[];if(!S.rew.some(r=>r.n===g.r[0]))S.rew.push({n:g.r[0],c:g.r[1]});g0=g}});
+ if(g0){save();celebrate(g0)}}
+function stageCard(){const cur=STG.find(g=>!stageDone(g.n));
+ return`<div class="card"><h2>جوائز المراحل 🏆</h2><p class="muted">أكمل ${ar(STG_NEED)} تمريناً داخل كل مرحلة (3 أسابيع) لتفتح جائزتها ونقاطها ومكافأتك.</p>
+ ${STG.map(g=>{const c=Math.min(STG_NEED,stageCount(g.n)),ok=c>=STG_NEED;return`<div class="ex" style="align-items:center"><span style="font-size:34px;${ok?'':'filter:grayscale(1);opacity:.5'}">${g.tr}</span><span style="flex:1;margin:0 10px"><b>المرحلة ${ar(g.n)}: ${esc(g.nm)}</b><span class="muted" style="display:block;font-size:13px">${ar(g.b)} نقطة + ${esc(g.r[0])}</span><span class="pbar"><i style="width:${Math.round(c/STG_NEED*100)}%"></i></span></span><b style="white-space:nowrap">${ok?'✓':ar(c)+'/'+ar(STG_NEED)}</b></div>`}).join('')}</div>`}
 
 function render(){
  tab=(location.hash||'#today').slice(1);let exid=null;if(tab.startsWith('ex-')){exid=tab.slice(3);tab='ex'}if(tab==='go'){$('#app').innerHTML=vGo();window.scrollTo(0,0);return}
