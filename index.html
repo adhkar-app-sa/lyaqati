@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f1f6fb">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Healthy">
@@ -68,9 +70,20 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 4px;b
 .gtitle{text-align:center;margin-bottom:12px}.gpill{display:inline-block;background:linear-gradient(135deg,#3b82e6,#8ec5f0);color:#fff;border-radius:18px;padding:6px 26px;font-size:20px;font-weight:700;margin:6px 0}.gen{font-size:12px;color:var(--g);border-top:1px solid #dbe7f6;border-bottom:1px solid #dbe7f6;padding:4px 0;margin-top:4px;direction:ltr}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#16253b;color:#fff;padding:10px 16px;border-radius:14px;z-index:9;font-size:14px}
 .sheet{position:fixed;inset:0;background:rgba(20,35,60,.4);z-index:8;display:flex;align-items:flex-end}.sheet>div{background:#fff;border-radius:26px 26px 0 0;padding:16px;width:100%;max-width:560px;margin:0 auto;max-height:78vh;overflow:auto}
+html{background:#f1f6fb;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);overscroll-behavior:none}
+nav{bottom:calc(8px + env(safe-area-inset-bottom));padding-bottom:6px!important}
+.toast{top:calc(14px + env(safe-area-inset-top))}
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(168deg,#e3f2fd 0%,#bfe0f8 52%,#8ec5f0 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:1;transition:opacity .4s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash .lg{width:150px;height:150px;border-radius:38px;box-shadow:0 14px 34px rgba(50,100,170,.25);animation:pop .7s cubic-bezier(.2,.9,.3,1.15) both}
+#splash .nm{margin-top:26px;font-size:30px;font-weight:800;color:#16253b;animation:rise .7s .15s ease both}
+#splash .sb{margin-top:8px;font-size:14px;color:#3b5877;animation:rise .7s .3s ease both}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 </style>
 </head>
-<body>
+<body><div id="splash"><img class="lg" src="./icon-192.png" alt=""><div class="nm">Healthy</div><div class="sb">صحتك خطوة بخطوة</div></div>
 <div id="app"></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -79,18 +92,13 @@ let S=JSON.parse(localStorage.getItem(KEY)||'null');
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dayNum=s=>Math.floor(new Date(s+'T12:00:00')/864e5);
-const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const ar=n=>String(n);
+const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الغعة','السبت'];
 function dayInfo(ds){const L=S.log[ds]||(S.log[ds]={w:0,water:0,meals:[0,0,0,0]});if(!L.food)L.food=[];return L}
 function mc(L){const t=new Set((L.food||[]).map(f=>f.s));[0,1,2,3].forEach(i=>{if(L.meals&&L.meals[i])t.add(i)});return t.size}
 function kc(L){return (L.food||[]).reduce((a,f)=>a+f.k,0)}
 /* ---------- plan ---------- */
-const EX={
- sq:['قعدة وقوم من الكرسي','Sit-to-stand'],wp:['ضغط على الحيط',''],br:['رفع الحوض (جسر)',''],
- pl:['بلانك على الركبة (ثواني)',''],bd:['تمرين الطائر والكلب',''],lg:['رفع الرجل جانبي واقف',''],
- sq2:['سكوات خفيف',''],pu:['ضغط من على الركبة',''],lu:['خطوة للأمام (Lunge)',''],pl2:['بلانك (ثواني)',''],
- mt:['مشي في المكان برفع الركبة',''],ck:['كرانش خفيف','']
-};
+
 function phase(w){return w<=3?1:w<=6?2:w<=9?3:4}
 function plan(w,dow){
  const p=phase(w);const walk=[10,12,15,20,22,25,28,30,32,35,38,40][Math.min(w,12)-1];
@@ -104,12 +112,13 @@ function plan(w,dow){
   2:[['slr',rep],['kext',rep],['sideleg',rep],['heel',rep],['ham',20]],
   3:[['slr',rep],['kext',rep],['sideleg',rep],['qs',10],['ham',25]],
   4:[['slr',rep],['kext',rep],['sideleg',rep],['qs',10],['heel',rep],['ham',30]]}[p];
- const kinds=['walk','A','walk','rest','B','walk','rest'];
+ const C={1:[['wpush',6],['press',6],['curl',6],['ptilt',8],['dbug',4],['sback',4]],2:[['wpush',Math.min(rep,12)],['press',Math.min(rep,12)],['curl',Math.min(rep,12)],['ptilt',rep],['dbug',Math.min(rep,8)],['sback',Math.min(rep,8)]],3:[['wpush',Math.min(rep,12)],['press',Math.min(rep,12)],['curl',Math.min(rep,12)],['ptilt',rep],['dbug',Math.min(rep,10)],['sback',Math.min(rep,8)]],4:[['wpush',Math.min(rep,12)],['press',Math.min(rep,12)],['curl',Math.min(rep,12)],['ptilt',rep],['dbug',Math.min(rep,10)],['sback',Math.min(rep,10)]]}[p];
+ const kinds=['walk','A','walk','C','rest','B','walk'];
  const k=kinds[dow];
- if(k==='walk')return{k:'walk',title:'مشي '+ar(walk)+' دقيقة',desc:p==1?'بخطوة هادية ومريحة. لو تعبت وقف وخد نفس، مفيش مشكلة.':p==2?'مشي بخطوة أسرع شوية. لازم تقدر تتكلم وانت ماشي.':'مشي سريع. كل ٥ دقايق زوّد السرعة ٣٠ ثانية.',walk,ex:[]};
- if(k==='rest')return{k:'rest',title:'راحة نشطة',desc:'تمدد ٥ دقايق ومشي خفيف لو حابب. الراحة جزء من الخطة.',ex:[]};
- const L=k==='A'?A:B;
- return{k,title:k==='A'?'تمارين تقوية (أ)':'تمارين تقوية (ب)',desc:ar(sets)+' جولات، ارتاح '+ar(p==1?60:45)+' ثانية بين الجولات. ابدأ بتسخين ٣ دقايق مشي. اضغط «ابدأ التمرين» وهيوجهك خطوة بخطوة.',sets,rest:p==1?60:45,ex:L}
+ if(k==='walk')return{k:'walk',title:'مشي '+ar(walk)+' دقيقة',desc:p==1?'بخطوات هادئة ومريحة. إن تعبت فتوقف وخذ نفساً، فلا بأس.':p==2?'امشِ بخطوات أسرع قليلاً، بحيث تستطيع الكلام وأنت تمشي.':'مشي سريع. كل 5 دقائق زِد السرعة 30 ثانية.',walk,ex:[]};
+ if(k==='rest')return{k:'rest',title:'راحة نشطة',desc:'تمدد 5 دقائق ومشي خفيف إن رغبت. الراحة جزء من الخطة.',ex:[]};
+ const L=k==='A'?A:k==='B'?B:C;
+ return{k,title:k==='A'?'تمارين الساقين (أ)':k==='B'?'تمارين الساقين والتوازن (ب)':'الجزء العلوي والبطن والظهر (ج)',desc:ar(sets)+' جولات، استرح '+ar(p==1?60:45)+' ثانية بين الجولات. ابدأ بتسخين 3 دقائق مشياً. اضغط «ابدأ التمرين» وسيرشدك خطوة بخطوة.',sets,rest:p==1?60:45,ex:L}
 }
 function curWeek(ds){return Math.floor((dayNum(ds)-dayNum(S.start))/7)+1}
 function curDow(ds){return ((dayNum(ds)-dayNum(S.start))%7+7)%7}
@@ -123,13 +132,13 @@ function calc(){
  return{kcal,protein,fat,carb,water:8,bmi:(w/((h/100)**2)).toFixed(1),tdee:Math.round(tdee)}
 }
 const MEALS=[
- ['🍳','الفطار',[['فول مدمس نصف كوب + بيضة مسلوقة + نصف رغيف بلدي',350,20,40,12],['أومليت بيضتين بالخضار + توست أسمر',320,20,22,16],['زبادي + شوفان نصف كوب + موزة صغيرة',340,16,55,7],['جبنة قريش + خيار وطماطم + نصف رغيف',280,22,28,8],['شكشوكة بيضتين + نصف رغيف',330,17,26,17],['تونة + سلطة + توست أسمر',300,26,22,12]]],
- ['🍽️','الغدا',[['صدر فراخ مشوي + أرز كوب + سلطة كبيرة',550,42,60,14],['سمك مشوي + بطاطس مسلوقة + سلطة',520,38,40,22],['كفتة مشوية ٤ أصابع + نصف رغيف + سلطة',580,36,38,30],['شوربة عدس + سلطة + رغيف صغير + بيضة',480,26,62,12],['ملوخية + فراخ مسلوقة + نصف كوب أرز',480,38,38,18],['كبسة دجاج (كوب أرز) + سلطة + لبن',560,35,65,16],['خضار مطبوخ (بامية أو فاصوليا) + لحم قليل الدهن + نصف كوب أرز',500,30,45,20]]],
- ['🍎','سناك',[['تفاحة + حفنة لوز',160,4,20,8],['زبادي سادة',130,10,12,4],['جزر وخيار + ملعقة حمص',120,4,14,6],['تمرتين + قهوة عربي',140,1,36,0],['حفنة مكسرات غير مملحة',180,6,6,16],['جبنة قريش + خيار',110,12,6,3]]],
- ['🌙','العشا',[['تونة بالليمون + سلطة + نصف رغيف',330,28,28,10],['جبنة قريش + خضار + رغيف صغير',280,24,26,8],['فراخ مسلوقة + خضار سوتيه',350,40,12,14],['بيضتين مسلوقين + سلطة خضرا',270,13,8,17],['شوربة خضار بالفراخ',300,28,22,8],['سلطة تونة كبيرة بزيت الزيتون',300,28,12,16]]]
+ ['🍳','الفطور',[['فول مدمس (نصف كوب) + بيضة مسلوقة + نصف رغيف بلدي',350,20,40,12],['عجّة بيضتين بالخضار + خبز توست أسمر',320,20,22,16],['زبادي + شوفان (نصف كوب) + موزة صغيرة',340,16,55,7],['جبن قريش + خيار وطماطم + نصف رغيف',280,22,28,8],['شكشوكة بيضتين + نصف رغيف',330,17,26,17],['تونة + سلطة + خبز توست أسمر',300,26,22,12]]],
+ ['🍽️','الغداء',[['صدر دجاج مشوي + كوب أرز + سلطة كبيرة',550,42,60,14],['سمك مشوي + بطاطا مسلوقة + سلطة',520,38,40,22],['كفتة مشوية (4 أصابع) + نصف رغيف + سلطة',580,36,38,30],['شوربة عدس + سلطة + رغيف صغير + بيضة',480,26,62,12],['ملوخية + دجاج مسلوق + نصف كوب أرز',480,38,38,18],['كبسة دجاج (كوب أرز) + سلطة + لبن',560,35,65,16],['خضار مطبوخة (بامية أو فاصولياء) + لحم قليل الدهن + نصف كوب أرز',500,30,45,20]]],
+ ['🍎','وجبة خفيفة',[['تفاحة + حفنة لوز',160,4,20,8],['زبادي سادة',130,10,12,4],['جزر وخيار + ملعقة حمص',120,4,14,6],['تمرتان + قهوة عربية',140,1,36,0],['حفنة مكسرات غير مملحة',180,6,6,16],['جبن قريش + خيار',110,12,6,3]]],
+ ['🌙','العشاء',[['تونة بالليمون + سلطة + نصف رغيف',330,28,28,10],['جبن قريش + خضار + رغيف صغير',280,24,26,8],['دجاج مسلوق + خضار سوتيه',350,40,12,14],['بيضتان مسلوقتان + سلطة خضراء',270,13,8,17],['شوربة خضار بالدجاج',300,28,22,8],['سلطة تونة كبيرة بزيت الزيتون',300,28,12,16]]]
 ];
-const JOINT=['السمك الدهني (سلمون، ماكريل، سردين) مرتين في الأسبوع على الأقل','زيت الزيتون بدل السمن والزيوت المقلية','الخضار الورقي والألوان في كل وجبة','المكسرات غير المملحة حفنة صغيرة في اليوم','قلل السكر والمقليات والمخبوزات البيضا','كل كيلو بتنزله بيخفف حوالي ٤ كيلو ضغط على ركبتك مع كل خطوة. نزول الوزن أقوى دواء للركبة.'];
-const RULES=['اشرب مية قبل كل وجبة بكوب','الحاجات السكرية والعصاير الجاهزة والمشروبات الغازية: قللها لحد ما توقفها','الطبق نصفه خضار، ربعه بروتين، ربعه نشويات','كل ببطء، وسيب الأكل لما تحس إنك ٨٠٪ شبعان','ماتحطش الأكل الزيادة على السفرة، وخد طبق واحد بس','ساعتين على الأقل بين العشا والنوم','يوم واحد بره الخطة في الأسبوع مش مشكلة، المهم ترجع للخطة في الوجبة اللي بعدها'];
+const JOINT=['السمك الدهني (سلمون، ماكريل، سردين) مرتين في الأسبوع على الأقل','زيت الزيتون بدلاً من السمن والزيوت المقلية','الخضروات الورقية والملوّنة في كل وجبة','حفنة صغيرة من المكسرات غير المملحة يومياً','قلّل السكر والمقليات والمخبوزات البيضاء','كل كيلوغرام تخسره يخفف نحو 4 كيلوغرامات من الضغط على ركبتك مع كل خطوة. إنقاص الوزن من أقوى ما يفيد الركبة.'];
+const RULES=['اشرب كوب ماء قبل كل وجبة','الحلويات والعصائر الجاهزة والمشروبات الغازية: قلّلها حتى تتوقف عنها','اجعل نصف الطبق خضروات، وربعه بروتيناً، وربعه نشويات','كُل ببطء، وتوقف حين تشعر بالشبع بنسبة 80%','لا تضع الطعام الزائد على المائدة، واكتفِ بطبق واحد','اترك ساعتين على الأقل بين العشاءء والنوم','يوم واحد خارج الخطة أسبوعياً لا يضر، المهم أن تعود إليها في الوجبة التالية'];
 /* ---------- achievements ---------- */
 function stats(){
  const days=Object.keys(S.log).sort();let tot=0,streak=0,best=0,waterDays=0,cur=0;
@@ -149,9 +158,9 @@ function stats(){
 }
 function isoOf(n){const d=new Date(n*864e5);return d.toISOString().slice(0,10)}
 const BADGES=[
- ['🌱','أول تمرين',s=>s.tot>=1],['🔥','٣ أيام متتالية',s=>s.best>=3],['⚡','أسبوع كامل',s=>s.best>=7],['🏅','١٤ يوم متتالي',s=>s.best>=14],
- ['💪','١٠ تمارين',s=>s.tot>=10],['🏆','٣٠ تمرين',s=>s.tot>=30],['💧','٧ أيام مية كاملة',s=>s.waterDays>=7],['🥗','٥ أيام أكل منضبط',s=>s.mealDays>=5],
- ['⚖️','نزلت ١ كيلو',s=>s.lost>=1],['🎯','نزلت ٣ كيلو',s=>s.lost>=3],['🌟','نزلت ٥ كيلو',s=>s.lost>=5],['👑','نزلت ١٠ كيلو',s=>s.lost>=10]
+ ['🌱','أول تمرين',s=>s.tot>=1],['🔥','3 أيام متتالية',s=>s.best>=3],['⚡','أسبوع كامل',s=>s.best>=7],['🏅','14 يوماً متتالياً',s=>s.best>=14],
+ ['💪','10 تمارين',s=>s.tot>=10],['🏆','30 تمريناً',s=>s.tot>=30],['💧','7 أيام بشرب الماء كاملاً',s=>s.waterDays>=7],['🥗','5 أيام بأكل منضبط',s=>s.mealDays>=5],
+ ['⚖️','خسرت 1 كيلوغرام',s=>s.lost>=1],['🎯','خسرت 3 كيلوغرامات',s=>s.lost>=3],['🌟','خسرت 5 كيلوغرامات',s=>s.lost>=5],['👑','خسرت 10 كيلوغرامات',s=>s.lost>=10]
 ];
 function checkBadges(){
  const s=stats();S.badges=S.badges||[];let n=null;
@@ -160,21 +169,21 @@ function checkBadges(){
 }
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
 
-const MOT=['أصعب خطوة إنك تبدأ. وانت بدأت.','مش لازم تكون مثالي، لازم تكون مستمر.','١٠ دقايق أحسن من صفر دقيقة.','الكسل بيكسب لما تفكر كتير. البس الجزمة وامشي.','جسمك هيشكرك بعد أسبوعين، كمّل.','كل يوم بتلتزم فيه بتكسب ثقة في نفسك.','مش مطلوب تكسب النهارده، مطلوب ماتخسرش السلسلة.','اللي بدأ ومشي ٥ دقايق غالبًا بيكمل ٢٠.','انت أقوى من مزاجك النهارده.','النتيجة بتيجي من الأيام العادية، مش من اليوم المثالي.'];
+const MOT=['أصعب خطوة هي البداية، وقد بدأت.','لا يلزمك الكمال، بل الاستمرار.','عشر دقائق خير من لا شيء.','الكسل ينتصر حين تطيل التفكير. ارتدِ حذاءك وامشِ.','جسمك سيشكرك بعد أسبوعين، فواصل.','كل يوم تلتزم فيه يزيد ثقتك بنفسك.','المطلوب اليوم ألّا تنقطع سلسلتك.','من بدأ بخمس دقائق من المشي يكمل غالباً عشرين.','أنت أقوى من مزاجك اليوم.','النتائج تأتي من الأيام العادية لا من اليوم المثالي.'];
 const LV=[[0,'مبتدئ 🌱'],[100,'نشيط 🚶'],[300,'ملتزم 💪'],[700,'محارب 🔥'],[1500,'بطل 🏆'],[3000,'أسطورة 👑']];
 function pts(){let p=0;for(const k in S.log){const x=S.log[k];p+=(x.w==2?15:x.w?30:0)+Math.min(x.water,8)*2+mc(x)*5}
  const st=stats();p+=st.best*5+(S.badges||[]).length*25;return p-(S.spent||0)}
 function lvl(p){let i=0;LV.forEach((l,j)=>{if(p+(S.spent||0)>=l[0])i=j});return i}
 function motMsg(s,L){
- if(L.w)return'🎉 عاش يا بطل! خلصت تمرين النهارده. استمتع بالراحة.';
+ if(L.w)return'🎉 أحسنت يا بطل! أنهيت تمرين اليوم. استمتع بالراحة.';
  const h=new Date().getHours();
- if(s.streak>=3)return'🔥 سلسلتك '+ar(s.streak)+' أيام. ماتكسرهاش النهارده!';
- if(h>=18)return'لسه في وقت. حتى ٥ دقايق مشي بعد العشا بتحسب.';
+ if(s.streak>=3)return'🔥 سلسلتك '+ar(s.streak)+' أيام. لا تقطعها اليوم!';
+ if(h>=18)return'ما زال الوقت متاحاً. حتى 5 دقائق من المشي بعد العشاءء تُحتسب.';
  return MOT[dayNum(today())%MOT.length];
 }
-function lazy(){const L=dayInfo(today());if(!L.w){L.w=2;save();render();checkBadges();toast('٥ دقايق كفاية النهارده. المهم ماوقفتش 👏')}}
+function lazy(){const L=dayInfo(today());if(!L.w){L.w=2;save();render();checkBadges();toast('5 دقائق تكفي اليوم. المهم أنك لم تتوقف 👏')}}
 function addRew(){const n=$('#rn').value.trim(),c=+$('#rc').value;if(!n||!(c>0))return toast('اكتب المكافأة وعدد النقاط');S.rew=S.rew||[];S.rew.push({n,c});save();render()}
-function buy(i){const p=pts(),r=S.rew[i];if(p<r.c)return toast('محتاج '+ar(r.c-p)+' نقطة كمان');S.spent=(S.spent||0)+r.c;save();render();toast('🎁 استمتع: '+r.n)}
+function buy(i){const p=pts(),r=S.rew[i];if(p<r.c)return toast('تحتاج إلى '+ar(r.c-p)+' نقطة إضافية');S.spent=(S.spent||0)+r.c;save();render();toast('🎁 استمتع بـ: '+r.n)}
 function delRew(i){S.rew.splice(i,1);save();render()}
 /* ---------- exercise guide (original illustrations, drawn in code) ---------- */
 const SK='#eef2f7',SKS='#94a3b8',SHOE='#334155';
@@ -194,44 +203,67 @@ const svg=(inner,fl=128)=>`<svg viewBox="0 0 240 142" width="100%" role="img"><d
 const lyingTop=(shx=52,shy=111,hx=102,hy=111)=>head(30,107)+limb([shx,shy],[hx,hy],22,20)+limb([shx+2,shy+3],[shx+36,shy+6],9,7);
 const shorts=(a,b)=>cut(a,b,17,14,'#334155');
 const G={
-slr:{ar:'تمرين رفع الساق المستقيمة',en:'Straight Leg Raise',u:'مرة',rec:'٢ جولة × ٨ مرات لكل رجل',
+slr:{ar:'رفع الساق المستقيمة',en:'Straight Leg Raise',u:'مرة',rec:'جولتان × 8 مرات لكل ساق',
  fr:["hy-slr", "hz-slr-mid", "hx-slr"],
- how:['نام على ضهرك وثني رجل واحدة وسيب القدم على الأرض.','شد عضلة الفخذ في الرجل التانية وخليها مستقيمة.','ارفعها لحد ما تبقى في نفس مستوى ركبة الرجل المثنية.','ثبت ٢ ثانية، ونزّلها ببطء.'],tip:'خلي الركبة مفرودة طول الوقت، وماتحبسش نفسك.'},
-qs:{ar:'تمرين قبض عضلات الفخذ',en:'Quad Sets',u:'مرة',rec:'٢ جولة × ١٠ مرات، ثبت ٥ ثواني',
+ how:['استلقِ على ظهرك، واثنِ ساقاً واحدة مع إبقاء القدم على الأرض.','شُدّ عضلة الفخذ في الساق الأخرى وأبقها مستقيمة.','ارفعها حتى تصبح بمستوى ركبة الساق المثنية.','ثبّت ثانيتين ثم أنزلها ببطء.'],tip:'أبقِ الركبة مستقيمة طوال الحركة ولا تحبس أنفاسك.'},
+qs:{ar:'انقباض عضلة الفخذ الأمامية',en:'Quad Sets',u:'مرة',rec:'جولتان × 10 مرات، ثبات 5 ثوانٍ',
  fr:["hy-qs", "hx-qs"],
- how:['نام على ضهرك والرجل مفرودة، ولف فوطة صغيرة وحطها تحت الركبة.','اضغط الركبة على الفوطة وشد عضلة الفخذ من فوق.','ثبت ٥ ثواني.','ارتاح وكرر.'],tip:'لازم تحس بالفخذ بيشد، مش بالركبة بتوجع.'},
-heel:{ar:'تمرين ثني الركبة',en:'Heel Slides',u:'مرة',rec:'٢ جولة × ٨ مرات لكل رجل',
+ how:['استلقِ على ظهرك والساق ممدودة، وضع منشفة صغيرة ملفوفة تحت الركبة.','اضغط الركبة على المنشفة وشُدّ عضلة الفخذ من الأعلى.','ثبّت 5 ثوانٍ.','استرخِ ثم كرر.'],tip:'يجب أن تشعر بشدّ في الفخذ لا بألم في الركبة.'},
+heel:{ar:'انزلاق الكعب (ثني الركبة)',en:'Heel Slides',u:'مرة',rec:'جولتان × 8 مرات لكل ساق',
  fr:["hy-heel", "hz-heel-mid", "hx-heel"],
- how:['نام على ضهرك والرجلين مفرودين.','اسحب كعب رجل واحدة ناحية الجسم وهي على الأرض لحد ما الركبة تتثني.','ثبت ثانيتين.','رجّعها ببطء لحد ما تتفرد.'],tip:'اثني على قد ما تقدر من غير ألم، ومش لازم توصل لآخر مدى في الأول.'},
-bridge:{ar:'تمرين رفع الورك',en:'Glute Bridge',u:'مرة',rec:'٢ جولة × ٨ مرات',
+ how:['استلقِ على ظهرك والساقان ممدودتان.','اسحب كعب ساق واحدة نحو الجسم وهو على الأرض حتى تنثني الركبة.','ثبّت ثانيتين.','أعد الساق ببطء حتى تستقيم.'],tip:'اثنِ الركبة بقدر ما تستطيع دون ألم، ولا يلزم الوصول إلى أقصى مدى في البداية.'},
+bridge:{ar:'رفع الحوض (الجسر)',en:'Glute Bridge',u:'مرة',rec:'جولتان × 8 مرات',
  fr:["hy-bridge", "hz-bridge-mid", "hx-bridge"],
- how:['نام على ضهرك، الركبتين مثنيتين والقدمين على الأرض بعرض الحوض.','شد عضلات البطن والمؤخرة وارفع الورك لفوق.','خلي جسمك خط مستقيم من الكتف للركبة، وثبت ٣ ثواني.','نزّل ببطء.'],tip:'ماتقوّسش ضهرك زيادة، والرفع من الورك مش من الضهر.'},
-ham:{ar:'تمرين تمدد أوتار الركبة',en:'Hamstring Stretch',u:'ثانية',rec:'٣ مرات × ٢٠ ثانية لكل رجل',
+ how:['استلقِ على ظهرك، الركبتان مثنيتان والقدمان على الأرض بعرض الحوض.','شُدّ عضلات البطن والأرداف وارفع الحوض إلى الأعلى.','اجعل جسمك خطاً مستقيماً من الكتف إلى الركبة، وثبّت 3 ثوانٍ.','انزل ببطء.'],tip:'لا تُقوّس أسفل الظهر كثيراً، فالرفع يكون من الورك لا من الظهر.'},
+ham:{ar:'تمدد أوتار الركبة (خلف الفخذ)',en:'Hamstring Stretch',u:'ثانية',rec:'3 مرات × 20 ثانية لكل ساق',
  fr:["hy-ham", "hz-ham-mid", "hx-ham"],
- how:['اقعد على الأرض والرجلين مفرودين قدامك.','وطّي ضهرك لقدّام ببطء وحاول توصل بإيدك ناحية القدم.','وقف لما تحس بشد خفيف ورا الفخذ، وثبت ٢٠ ثانية.','ماتنطّش، وكمل تنفس عادي.'],tip:'لو مش بتوصل للقدم، استخدم فوطة حواليها. الشد الخفيف كفاية.'},
-sts:{ar:'الجلوس والوقوف',en:'Sit to Stand',u:'مرة',rec:'٢ جولة × ٨ مرات',
+ how:['اجلس على الأرض والساقان ممدودتان أمامك.','أمِل ظهرك إلى الأمام ببطء وحاول الوصول بيدك نحو القدم.','توقف عند الشعور بشدّ خفيف خلف الفخذ، وثبّت 20 ثانية.','لا ترتد، وتنفّس بشكل طبيعي.'],tip:'إن لم تصل إلى القدم فاستخدم منشفة حولها. الشدّ الخفيف يكفي.'},
+sts:{ar:'الجلوس والوقوف',en:'Sit to Stand',u:'مرة',rec:'جولتان × 8 مرات',
  fr:["hy-sts", "hz-sts-mid", "hz-sts-end"],
- how:['اقعد على طرف كرسي ثابت، الضهر مفرود والقدمين على الأرض بعرض الكتف.','قوم واقف ببطء وإيدك على صدرك من غير ما تسند.','واقف لحظة، وبعدها اقعد ببطء وبتحكم.','لو صعب، ارفع الكرسي بمخدة أو اسند بإيدك.'],tip:'خلي الركبة في اتجاه صوابعك، وماتسيبش نفسك تقع على الكرسي.'},
-clam:{ar:'تمرين المحارة',en:'Clamshells',u:'مرة',rec:'٢ جولة × ١٠ مرات لكل جنب',
+ how:['اجلس على طرف كرسي ثابت، الظهر مستقيم والقدمان على الأرض بعرض الكتفين.','قف ببطء ويداك على صدرك دون الاستناد.','قف لحظة، ثم اجلس ببطء وبتحكم.','إن كان صعباً فارفع الكرسي بوسادة أو استند بيدك.'],tip:'اجعل الركبة باتجاه أصابع القدم، ولا تسقط على الكرسي.'},
+clam:{ar:'تمرين المحارة',en:'Clamshells',u:'مرة',rec:'جولتان × 10 مرات لكل جانب',
  fr:["hy-clam", "hz-clam-mid", "hx-clam"],
- how:['نام على جنبك، الركبتين مثنيتين ٩٠ درجة والقدمين فوق بعض.','افتح الركبة العلوية لفوق زي المحارة والقدمين لازقين في بعض.','ارفع لحد ما تحس بالشغل في عضلة المؤخرة من الجانب.','نزّل ببطء لحد ما ترجع.'],tip:'خلي الحوض ثابت وماتلفّش ضهرك لورا وأنت بترفع.'},
-sideleg:{ar:'رفع الساق جانبًا',en:'Side-Lying Leg Raise',u:'مرة',rec:'٢ جولة × ١٠ مرات لكل جنب',
+ how:['استلقِ على جانبك، الركبتان مثنيتان بزاوية 90 درجة والقدمان فوق بعضهما.','افتح الركبة العلوية إلى الأعلى كالمحارة مع إبقاء القدمين ملتصقتين.','ارفع حتى تشعر بالعمل في عضلة الأرداف من الجانب.','انزل ببطء حتى تعود.'],tip:'أبقِ الحوض ثابتاً ولا تُدِر ظهرك إلى الخلف أثناء الرفع.'},
+sideleg:{ar:'رفع الساق جانباً',en:'Side-Lying Leg Raise',u:'مرة',rec:'جولتان × 10 مرات لكل جانب',
  fr:["hy-sideleg", "hz-sideleg-mid", "hx-sideleg"],
- how:['نام على جنبك، الرجل اللي تحت مثنية شوية واللي فوق مفرودة.','ارفع الرجل العلوية لحد ٤٥ درجة تقريبًا.','ثبت ثانية فوق.','نزّل ببطء وبتحكم.'],tip:'خلي صوابع قدمك لقدام مش لفوق، عشان عضلة الجنب هي اللي تشتغل.'},
-wallsit:{ar:'الجلوس على الحائط',en:'Wall Sit',u:'ثانية',rec:'٣ مرات × ١٥-٣٠ ثانية',
+ how:['استلقِ على جانبك، الساق السفلية مثنية قليلاً والعلوية مستقيمة.','ارفع الساق العلوية بزاوية 45 درجة تقريباً.','ثبّت ثانية في الأعلى.','انزل ببطء وبتحكم.'],tip:'وجّه أصابع القدم إلى الأمام لا إلى الأعلى ليعمل جانب الورك.'},
+wallsit:{ar:'الجلوس على الحائط',en:'Wall Sit',u:'ثانية',rec:'3 مرات × 15 إلى 30 ثانية',
  fr:["hy-wallsit", "hz-wallsit-mid", "hx-wallsit"],
- how:['سند ضهرك على حيطة، قدميك بعرض الكتف وبعيد عن الحيطة بخطوة.','انزل ببطء لحد ما الركبتين يتثنوا ٤٥ درجة تقريبًا.','ثبت وتنفس عادي.','ارجع واقف ببطء.'],tip:'ماتنزلش أكتر من ٤٥ درجة، ولو حسيت ألم في الركبة وقف.'},
-calf:{ar:'رفع السمانة واقف',en:'Standing Calf Raise',u:'مرة',rec:'٢ جولة × ١٢ مرة',
+ how:['أسند ظهرك إلى جدار، والقدمان بعرض الكتفين وتبعدان عن الجدار بخطوة.','انزل ببطء حتى تنثني الركبتان نحو 45 درجة.','ثبّت وتنفّس بشكل طبيعي.','ارجع إلى الوقوف ببطء.'],tip:'لا تنزل أكثر من 45 درجة، وإذا شعرت بألم في الركبة فتوقف.'},
+calf:{ar:'رفع السمانة واقفاً',en:'Standing Calf Raise',u:'مرة',rec:'جولتان × 12 مرة',
  fr:["hy-calf", "hz-calf-mid", "hx-calf"],
- how:['قف مفرود وامسك ضهر كرسي للتوازن.','ارفع كعبيك وقف على رؤوس صوابعك.','ثبت ثانية فوق.','نزّل ببطء لحد ما كعبك يلمس الأرض.'],tip:'وزنك يبقى متوزع على كل صوابعك، متميلش لبرا أو لجوا.'},
-kext:{ar:'مد الركبة جالس',en:'Seated Knee Extension',u:'مرة',rec:'٢ جولة × ١٠ مرات لكل رجل',
+ how:['قف معتدلاً وأمسك مسند كرسي للتوازن.','ارفع كعبيك وقف على أطراف أصابعك.','ثبّت ثانية في الأعلى.','انزل ببطء حتى يلمس الكعب الأرض.'],tip:'وزّع وزنك على غيع الأصابع ولا تمِل إلى الخارج أو الداخل.'},
+kext:{ar:'مدّ الركبة جالساً',en:'Seated Knee Extension',u:'مرة',rec:'جولتان × 10 مرات لكل ساق',
  fr:["hy-kext", "hz-kext-mid", "hx-kext"],
- how:['اقعد على كرسي ثابت وضهرك مفرود.','ارفع رجل واحدة ببطء لحد ما تبقى مفرودة قدّامك.','ثبت ٢ ثانية وشد عضلة الفخذ.','نزّل ببطء وكرر.'],tip:'الحركة بطيئة ومتحكم فيها، ماترميش رجلك لفوق.'},
-stepup:{ar:'الصعود على درجة',en:'Step-Up',u:'مرة',rec:'٢ جولة × ٨ مرات لكل رجل',
+ how:['اجلس على كرسي ثابت وظهرك مستقيم.','ارفع ساقاً واحدة ببطء حتى تستقيم أمامك.','ثبّت ثانيتين وشُدّ عضلة الفخذ.','انزل ببطء وكرّر.'],tip:'اجعل الحركة بطيئة ومتحكماً بها، ولا ترمِ ساقك إلى الأعلى.'},
+stepup:{ar:'الصعود على درجة',en:'Step-Up',u:'مرة',rec:'جولتان × 8 مرات لكل ساق',
  fr:["hy-stepup", "hz-stepup-mid", "hx-stepup"],
- how:['قف قدام درجة منخفضة ثابتة (١٥ سم تقريبًا).','حط رجل واحدة كاملة على الدرجة.','اطلع عليها ببطء لحد ما تقف مفرود.','انزل بتحكم وبدّل الرجلين.'],tip:'خلي الركبة في اتجاه الصوابع، والصعود والنزول بطيء.'}
+ how:['قف أمام درجة منخفضة ثابتة (نحو 15 سم).','ضع قدماً واحدة كاملة على الدرجة.','اصعد ببطء حتى تقف معتدلاً.','انزل بتحكم وبدّل الساقين.'],tip:'اجعل الركبة باتجاه أصابع القدم، والصعود والنزول بطيئين.'},
+hipab:{ar:'إبعاد الساق جانباً واقفاً',en:'Standing Hip Abduction',u:'مرة',rec:'جولتان × 10 مرات لكل ساق',
+ fr:["hy-hipab", "hz-hipab-mid", "hx-hipab"],
+ how:['قف خلف كرسي وأمسك مسنده بيد واحدة، والقدمان متلاصقتان.','ارفع الساق إلى الجانب بزاوية 30 إلى 40 درجة مع بقاء القدم موجهة إلى الأمام.','ثبّت ثانية ثم أنزلها ببطء.','بدّل الساق بعد انتهاء المرات.'],tip:'أبقِ الجذع منتصباً دون ميلان، وخفّف الاستناد باليد قدر الإمكان.'},
+hcurl:{ar:'ثني الركبة واقفاً (عضلة خلف الفخذ)',en:'Standing Hamstring Curl',u:'مرة',rec:'جولتان × 10 مرات لكل ساق',
+ fr:["hy-hcurl", "hz-hcurl-mid", "hx-hcurl"],
+ how:['قف خلف كرسي وأمسك مسنده بكلتا اليدين.','اثنِ ركبة واحدة وارفع الكعب نحو الأرداف.','أبقِ الفخذ عمودياً وثبّت ثانية.','أنزل القدم ببطء وكرر ثم بدّل الساق.'],tip:'اثنِ الركبة إلى زاوية مريحة فقط، ولا تتجاوز حدّ الألم.'},
+wpush:{ar:'ضغط الحائط',en:'Wall Push-Up',u:'مرة',rec:'جولتان × 8 مرات',grp:'up',
+ fr:["hy-wpush", "hz-wpush-mid", "hx-wpush"],
+ how:['قف مواجهاً الجدار على بعد خطوة ونصف، وضع كفيك على الجدار بمستوى الصدر.','اثنِ المرفقين وقرّب صدرك من الجدار مع بقاء الجسم خطاً مستقيماً.','ادفع الجدار لتعود إلى وضع البداية.','أبقِ الكعبين على الأرض.'],tip:'ابتعد عن الجدار أكثر لزيادة الصعوبة، واقترب منه لتسهيلها. التمرين لا يضغط على الركبتين.'},
+press:{ar:'ضغط الكتفين جالساً',en:'Seated Overhead Press',u:'مرة',rec:'جولتان × 8 مرات',grp:'up',
+ fr:["hy-press", "hz-press-mid", "hx-press"],
+ how:['اجلس منتصباً على كرسي ثابت، وفي كل يد قارورة ماء صغيرة بمستوى الكتفين.','ارفع القارورتين إلى الأعلى حتى تستقيم الذراعان.','ثبّت لحظة ثم أنزلهما ببطء إلى مستوى الكتفين.','تنفّس بانتظام ولا تُقوّس الظهر.'],tip:'ابدأ بقارورتين صغيرتين (نصف لتر) وزد الوزن تدريجياً.'},
+curl:{ar:'ثني الذراع جالساً (العضلة ذات الرأسين)',en:'Seated Biceps Curl',u:'مرة',rec:'جولتان × 10 مرات',grp:'up',
+ fr:["hy-curl", "hz-curl-mid", "hx-curl"],
+ how:['اجلس منتصباً على كرسي ثابت، وفي كل يد قارورة ماء والذراعان إلى الأسفل.','اثنِ المرفقين وارفع القارورتين نحو الكتفين.','ثبّت لحظة ثم أنزلهما ببطء.','أبقِ العضد ملتصقاً بالجسم.'],tip:'لا تتأرجح بجسمك، والحركة تكون من المرفق فقط.'},
+dbug:{ar:'تمرين الحشرة الميتة (البطن)',en:'Dead Bug',u:'مرة',rec:'جولتان × 6 مرات لكل جانب',grp:'core',
+ fr:["hy-dbug", "hx-dbug"],
+ how:['استلقِ على ظهرك، الذراعان إلى الأعلى والركبتان مثنيتان 90 درجة فوق الورك.','مدّ ذراعاً إلى الخلف فوق الرأس وساقاً مقابلة إلى الأمام ببطء.','ارجع إلى البداية ثم بدّل الجهة.','أبقِ أسفل الظهر ملتصقاً بالأرض.'],tip:'قلّل مدى الحركة إن ارتفع أسفل ظهرك عن الأرض. لا تمدّ الساق إلى حدّ يؤلم الركبة.'},
+sback:{ar:'رفع الجذع من الاستلقاء على البطن (الظهر)',en:'Prone Back Extension',u:'مرة',rec:'جولتان × 6 مرات',grp:'core',
+ fr:["hy-sback", "hz-sback-mid", "hx-sback"],
+ how:['استلقِ على بطنك، الذراعان ممدودتان أمامك والجبهة على الأرض.','ارفع الذراعين والصدر قليلاً (نحو 10 سم) مع النظر إلى الأرض.','ثبّت ثانيتين ثم انزل ببطء.','ضع وسادة رقيقة تحت الحوض إن شعرت بانزعاج في الظهر.'],tip:'ارفع قليلاً فقط ولا تُحرّك الرقبة إلى الخلف. توقف عند أي ألم في الظهر.'},
+ptilt:{ar:'إمالة الحوض (أسفل البطن)',en:'Pelvic Tilt',u:'مرة',rec:'جولتان × 10 مرات',grp:'core',
+ fr:["hy-ptilt", "hz-ptilt-mid", "hx-ptilt"],
+ how:['استلقِ على ظهرك، الركبتان مثنيتان والقدمان على الأرض.','شُدّ عضلات البطن واضغط أسفل الظهر نحو الأرض.','ارفع الحوض قليلاً وثبّت 3 ثوانٍ.','ارجع ببطء وكرر.'],tip:'الحركة صغيرة، ويكفي الشعور بعضلات أسفل البطن.'}
 };
-const POSTER={slr:2,qs:1,heel:2,bridge:2,ham:2,sts:'hx-sts',clam:2,sideleg:2,wallsit:2,calf:2,kext:2,stepup:2};
 const SEQ={2:[0,0,0,1,1,1],3:[0,0,1,2,2,2,1,0]};
 let playing=true,tick=0;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -240,25 +272,25 @@ function fig(k){const g=G[k],n=g.fr.length,rm=RM;
 function setFrames(){document.querySelectorAll('.afig').forEach(el=>{const n=+el.dataset.n,s=SEQ[n],ix=s[tick%s.length];[...el.children].forEach((im,i)=>im.style.opacity=i===ix?1:0)})}
 setInterval(()=>{if(!playing||RM||document.hidden)return;tick++;setFrames()},650);
 function togglePlay(){playing=!playing;const b=document.getElementById('pp');if(b)b.textContent=playing?'⏸ إيقاف الحركة':'▶ تشغيل الحركة'}
-const GORDER=['slr','qs','heel','bridge','ham','sts','clam','sideleg','wallsit','calf','kext','stepup'];
-const STOP='⚠️ لو حسيت بألم حاد أو وجع بيزيد وقف فورًا. شد خفيف في العضلة عادي. لو عندك مشكلة في الركبة أو القلب استشر دكتور قبل ما تبدأ.';
+const GROUPS=[['الساقان والركبتان',['slr','qs','heel','bridge','ham','sts','clam','sideleg','wallsit','calf','kext','stepup','hipab','hcurl']],['الجزء العلوي',['wpush','press','curl']],['البطن والظهر',['dbug','sback','ptilt']]];
+const GORDER=GROUPS.flatMap(g=>g[1]);
+const STOP='⚠️ إذا شعرت بألم حاد أو ألم يتزايد فتوقف فوراً. الشدّ الخفيف في العضلة أمر طبيعي. وإن كانت لديك مشكلة في الركبة أو القلب فاستشر الطبيب قبل البدء.';
 function exRow(e){const g=G[e[0]];return`<div class="ex" style="cursor:pointer;align-items:center" onclick="location.hash='#ex-${e[0]}'"><span>${g.ar} <span class="muted">📖 ${g.en}</span></span><b>${ar(e[1])} ${g.u}</b></div>`}
 function vGuide(){
- const cards=GORDER.map((k,i)=>{const g=G[k];return`<div class="gcard" onclick="location.hash='#ex-${k}'"><div class="ghead"><span class="gnum">${i+1}</span><div class="gname"><b>${g.ar}</b><span>${g.en}</span></div></div>${fig(k)}</div>`}).join('');
- return shell(`<div class="gtitle"><div style="font-size:19px;font-weight:700">١٢ تمرين</div><div class="gpill">لخشونة الركبة</div><div class="gen">12 Exercises for Knee Osteoarthritis</div></div>
- <div class="ggrid">${cards}</div><div class="warnbox" style="margin-top:12px">${STOP}</div>`,'دليل التمارين','اضغط على أي تمرين لتفاصيله');
+ const sec=GROUPS.map(([t,ks])=>`<h3 style="margin:16px 4px 8px">${t}</h3><div class="ggrid">${ks.map(k=>{const g=G[k],i=GORDER.indexOf(k);return`<div class="gcard" onclick="location.hash='#ex-${k}'"><div class="ghead"><span class="gnum">${i+1}</span><div class="gname"><b>${g.ar}</b><span>${g.en}</span></div></div>${fig(k)}</div>`}).join('')}</div>`).join('');
+ return shell(`<div class="gtitle"><div style="font-size:19px;font-weight:700">${GORDER.length} تمريناً</div><div class="gpill">آمنة للركبة</div><div class="gen">${GORDER.length} Knee-Friendly Exercises</div></div>${sec}<div class="warnbox" style="margin-top:12px">${STOP}</div>`,'دليل التمارين','اضغط على أي تمرين لعرض التفاصيل');
 }
 function vEx(k){
  const g=G[k];if(!g){location.hash='#ex';return''}
- return shell(`<div class="card"><button class="sec" onclick="location.hash='#ex'">→ رجوع للتمارين</button>
+ return shell(`<div class="card"><button class="sec" onclick="location.hash='#ex'">→ العودة إلى التمارين</button>
  <h2 style="margin-top:12px">${g.ar}</h2><div class="muted">${g.en}</div>${fig(k)}<button id="pp" class="sec" style="margin:8px 0" onclick="togglePlay()">${playing?'⏸ إيقاف الحركة':'▶ تشغيل الحركة'}</button>
- <p><span class="tag">${g.rec}</span></p><h3>إزاي تعمله</h3><ol style="padding-right:20px;margin:6px 0">${g.how.map(s=>`<li style="margin:6px 0">${s}</li>`).join('')}</ol>
+ <p><span class="tag">${g.rec}</span></p><h3>طريقة الأداء</h3><ol style="padding-right:20px;margin:6px 0">${g.how.map(s=>`<li style="margin:6px 0">${s}</li>`).join('')}</ol>
  <p class="muted">💡 ${g.tip}</p></div><div class="warnbox">${STOP}</div>`,g.ar,g.en);
 }
 /* ---------- workout session ---------- */
 let SES=null,STIM=null;
 function goSes(){const ds=today(),P=plan(curWeek(ds),curDow(ds));if(!P.ex.length)return;SES={ex:P.ex,sets:P.sets,rest:P.rest,i:0,set:1,rt:0,paused:false};location.hash='#go'}
-function sesDone(){SES.rt=0;if(SES.set<SES.sets){SES.rt=SES.rest;SES.set++}else if(SES.i<SES.ex.length-1){SES.i++;SES.set=1}else{const L=dayInfo(today());L.w=1;save();SES=null;location.hash='#today';render();checkBadges();toast('عاش! خلصت التمرين كله 💪');return}render()}
+function sesDone(){SES.rt=0;if(SES.set<SES.sets){SES.rt=SES.rest;SES.set++}else if(SES.i<SES.ex.length-1){SES.i++;SES.set=1}else{const L=dayInfo(today());L.w=1;save();SES=null;location.hash='#today';render();checkBadges();toast('أحسنت! أنهيت التمرين كاملاً 💪');return}render()}
 function sesNav(d){const n=SES.i+d;if(n<0||n>=SES.ex.length)return;SES.i=n;SES.set=1;SES.rt=0;render()}
 function sesPause(){SES.paused=!SES.paused;render()}
 function sesSkip(){SES.rt=0;render()}
@@ -266,12 +298,12 @@ setInterval(()=>{if(!SES||SES.paused||SES.rt<=0||location.hash!=='#go')return;SE
 function vGo(){
  if(!SES){location.hash='#today';return''}
  const e=SES.ex[SES.i],g=G[e[0]],n=SES.ex.length;
- const body=SES.rt>0?`<div class="muted">راحة قبل الجولة ${ar(SES.set)}</div><div class="big2" style="color:var(--g)"><span id="rt">${ar(SES.rt)}</span></div><div class="muted">ثانية. خد نفس وفك رجليك.</div><button class="sec big" style="margin-top:10px" onclick="sesSkip()">تخطي الراحة</button>`
- :`<div class="row sp" style="margin:6px 0"><div class="stat"><b>${ar(SES.set)}/${ar(SES.sets)}</b><span>الجولة</span></div><div class="stat m"><b>${ar(e[1])}</b><span>${g.u==='ثانية'?'ثانية ثبات':'مرة'}</span></div></div><button class="big" style="background:#3fbf8a" onclick="sesDone()">✓ خلصت الجولة</button>`;
+ const body=SES.rt>0?`<div class="muted">استراحة قبل الجولة ${ar(SES.set)}</div><div class="big2" style="color:var(--g)"><span id="rt">${ar(SES.rt)}</span></div><div class="muted">ثانية. خذ نفساً وأرخِ ساقيك.</div><button class="sec big" style="margin-top:10px" onclick="sesSkip()">تخطي الاستراحة</button>`
+ :`<div class="row sp" style="margin:6px 0"><div class="stat"><b>${ar(SES.set)}/${ar(SES.sets)}</b><span>الجولة</span></div><div class="stat m"><b>${ar(e[1])}</b><span>${g.u==='ثانية'?'ثانية ثبات':'مرة'}</span></div></div><button class="big" style="background:#3fbf8a" onclick="sesDone()">✓ أنهيت الجولة</button>`;
  return shell(`<div class="card sess"><div class="muted">${ar(SES.i+1)} من ${ar(n)}</div><h2 style="margin:4px 0 0;font-size:21px">${g.ar}</h2><div class="muted" style="margin-bottom:8px">${g.en}</div>${fig(e[0])}
  ${body}
- <div class="sbtns"><button class="pv" onclick="sesNav(-1)">السابق</button><button class="pz" onclick="sesPause()">${SES.paused?'▶ كمّل':'⏸ إيقاف'}</button><button class="nx" onclick="sesNav(1)">التالي</button></div></div>
- <div class="card"><h3 style="margin-top:0">إزاي تعمله</h3><ol style="padding-right:20px;margin:6px 0">${g.how.map(x=>`<li style="margin:6px 0">${x}</li>`).join('')}</ol><p class="muted">💡 ${g.tip}</p></div><div class="warnbox">${STOP}</div><button class="warn big" onclick="SES=null;location.hash='#today'">إنهاء التمرين</button>`,'جلسة التمرين','خطوة بخطوة')
+ <div class="sbtns"><button class="pv" onclick="sesNav(-1)">السابق</button><button class="pz" onclick="sesPause()">${SES.paused?'▶ استئناف':'⏸ إيقاف'}</button><button class="nx" onclick="sesNav(1)">التالي</button></div></div>
+ <div class="card"><h3 style="margin-top:0">طريقة الأداء</h3><ol style="padding-right:20px;margin:6px 0">${g.how.map(x=>`<li style="margin:6px 0">${x}</li>`).join('')}</ol><p class="muted">💡 ${g.tip}</p></div><div class="warnbox">${STOP}</div><button class="warn big" onclick="SES=null;location.hash='#today'">إنهاء التمرين</button>`,'جلسة التمرين','خطوة بخطوة')
 }
 /* ---------- views ---------- */
 let tab='today';
@@ -279,11 +311,11 @@ let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;i
 addEventListener('appinstalled',()=>{dp=null;render()});
 function inst(){if(dp){dp.prompt();dp=null}}
 function installCard(){if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return'';
- return dp?'<div class="card"><button class="big" onclick="inst()">📲 ثبّت Healthy على موبايلك</button></div>':'<div class="card muted">لتثبيت التطبيق: من قائمة المتصفح (⋮ أو زر المشاركة) اختار «إضافة إلى الشاشة الرئيسية».</div>'}
+ return dp?'<div class="card"><button class="big" onclick="inst()">📲 ثبّت Healthy على هاتفك</button></div>':'<div class="card muted">لتثبيت التطبيق: من قائمة المتصفح (⋮ أو زر المشاركة) اختر «إضافة إلى الشاشة الرئيسية».</div>'}
 function shell(inner,title,sub){
  const IC={"today": "<path d=\"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/>", "plan": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M8 3v4M16 3v4M3 10h18\"/>", "ex": "<path d=\"M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12\"/>", "food": "<path d=\"M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M17 3c-2 2-3 5-3 8h3v10\"/>", "prog": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>"};
  return`<header><h1>${title}</h1><p>${sub||''}</p></header><main>${inner}</main>
- <nav>${[['today','الرئيسية'],['plan','الخطة'],['ex','التمارين'],['food','الأكل'],['prog','تقدمي']].map(([k,l])=>`<a href="#${k}" class="${tab===k?'on':''}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}</a>`).join('')}</nav>`;
+ <nav>${[['today','الرئيسية'],['plan','الخطة'],['ex','التمارين'],['food','الطعام'],['prog','تقدّمي']].map(([k,l])=>`<a href="#${k}" class="${tab===k?'on':''}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${l}</a>`).join('')}</nav>`;
 }
 function ring(pct,size,sw,col,inner){const r=(size-sw)/2,c=2*Math.PI*r,p=Math.min(100,Math.max(0,pct));
  return`<div class="ringbox" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" style="transform:rotate(-90deg)"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#e6eef8" stroke-width="${sw}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(c*p/100).toFixed(1)} ${c.toFixed(1)}"/></svg><div class="ct">${inner}</div></div>`}
@@ -295,47 +327,47 @@ function vToday(){
  const hasEx=P.ex.length>0;
  const inner=`
  ${installCard()}
- <div class="card"><div class="hero">${ring(eaten/N.kcal*100,128,13,'#8ec5f0',`<div>${ar(eaten)}<small>من ${ar(N.kcal)} سعر</small></div>`)}
-  <div style="flex:1"><b>باقي النهارده</b><div style="font-size:26px;font-weight:800;color:var(--g)">${ar(left)}</div><div class="muted">سعر حراري</div><div class="muted" style="margin-top:6px">${motMsg(s,L)}</div></div></div>
-  <div class="mini"><div>${ring(M.c/N.carb*100,62,7,'#8ec5f0',`<span class="macrol">${ar(Math.round(M.c))}</span>`)}<b>نشويات</b>من ${ar(N.carb)} جم</div><div>${ring(M.p/N.protein*100,62,7,'#7fd6ae',`<span class="macrol">${ar(Math.round(M.p))}</span>`)}<b>بروتين</b>من ${ar(N.protein)} جم</div><div>${ring(M.f/N.fat*100,62,7,'#f5c76b',`<span class="macrol">${ar(Math.round(M.f))}</span>`)}<b>دهون</b>من ${ar(N.fat)} جم</div></div></div>
- <div class="row" style="margin-bottom:14px"><div class="stat"><b>${ar(s.streak)} 🔥</b><span>أيام متتالية</span></div><div class="stat m"><b>${ar(s.tot)}</b><span>تمرين خلصته</span></div><div class="stat y"><b>${ar(pts())}</b><span>نقطة</span></div></div>
- <div class="card"><h2>تمرين النهارده</h2><span class="tag">المرحلة ${ar(phase(w))}</span><span class="tag">${P.title}</span>
+ <div class="card"><div class="hero">${ring(eaten/N.kcal*100,128,13,'#8ec5f0',`<div>${ar(eaten)}<small>من ${ar(N.kcal)} سعرةة</small></div>`)}
+  <div style="flex:1"><b>المتبقي اليوم</b><div style="font-size:26px;font-weight:800;color:var(--g)">${ar(left)}</div><div class="muted">سعرةة حرارية</div><div class="muted" style="margin-top:6px">${motMsg(s,L)}</div></div></div>
+  <div class="mini"><div>${ring(M.c/N.carb*100,62,7,'#8ec5f0',`<span class="macrol">${ar(Math.round(M.c))}</span>`)}<b>نشويات</b>من ${ar(N.carb)} غ</div><div>${ring(M.p/N.protein*100,62,7,'#7fd6ae',`<span class="macrol">${ar(Math.round(M.p))}</span>`)}<b>بروتين</b>من ${ar(N.protein)} غ</div><div>${ring(M.f/N.fat*100,62,7,'#f5c76b',`<span class="macrol">${ar(Math.round(M.f))}</span>`)}<b>دهون</b>من ${ar(N.fat)} غ</div></div></div>
+ <div class="row" style="margin-bottom:14px"><div class="stat"><b>${ar(s.streak)} 🔥</b><span>أيام متتالية</span></div><div class="stat m"><b>${ar(s.tot)}</b><span>تمارين أنجزتها</span></div><div class="stat y"><b>${ar(pts())}</b><span>نقطة</span></div></div>
+ <div class="card"><h2>تمرين اليوم</h2><span class="tag">المرحلة ${ar(phase(w))}</span><span class="tag">${P.title}</span>
  <p class="muted">${P.desc}</p>${ex}
  ${hasEx&&!L.w?'<button class="big" style="margin-top:10px" onclick="goSes()">▶ ابدأ التمرين</button>':''}
- <div class="chk ${L.w?'on':''}" onclick="tg('w')"><div class="bx">✓</div><div>${P.k==='rest'?'خلصت الراحة النشطة':P.k==='walk'?'خلصت المشي':'خلصت تمرين النهارده'}${L.w==2?' (نسخة ٥ دقايق)':''}</div></div>
- ${L.w?'':'<button class="sec big" style="margin-top:6px" onclick="lazy()">😴 كسلان؟ اعمل ٥ دقايق بس</button>'}</div>
- <div class="card"><h2>المية 💧 <span class="muted">${ar(L.water)} / ٨ أكواب</span></h2><div class="cups">${Array.from({length:8},(_,i)=>`<div class="cup ${i<L.water?'on':''}" onclick="setWater(${i+1})">💧</div>`).join('')}</div></div>
- <button class="sec big" onclick="location.hash='#food'">🍽️ سجل وجباتك</button>`;
+ <div class="chk ${L.w?'on':''}" onclick="tg('w')"><div class="bx">✓</div><div>${P.k==='rest'?'أنهيت الراحة النشطة':P.k==='walk'?'أنهيت المشي':'أنهيت تمرين اليوم'}${L.w==2?' (نسخة 5 دقائق)':''}</div></div>
+ ${L.w?'':'<button class="sec big" style="margin-top:6px" onclick="lazy()">😴 تشعر بالكسل؟ اكتفِ بـ 5 دقائق</button>'}</div>
+ <div class="card"><h2>الماء 💧 <span class="muted">${ar(L.water)} / 8 أكواب</span></h2><div class="cups">${Array.from({length:8},(_,i)=>`<div class="cup ${i<L.water?'on':''}" onclick="setWater(${i+1})">💧</div>`).join('')}</div></div>
+ <button class="sec big" onclick="location.hash='#food'">🍽️ سجّل وجباتك</button>`;
  const hr=new Date().getHours();
  return shell(inner,(hr<12?'صباح الخير':'أهلاً')+' يا محمد 👋',DN[new Date().getDay()]+' - اليوم '+ar(dayNum(ds)-dayNum(S.start)+1)+' من رحلتك');
 }
 function vPlan(){
  const ds=today(),w=curWeek(ds),wk=Math.min(Math.max(w,1),12),dw=curDow(ds);
  const week=Array.from({length:7},(_,d)=>{const date=isoOf(dayNum(S.start)+(wk-1)*7+d),P=plan(wk,d);return{date,P,d}});
- const names=['١','٢','٣','٤','٥','٦','٧'];
- const phases=[['١','أسبوع ١ إلى ٣','مشي خفيف وتمارين بسيطة جدًا. الهدف تعود جسمك على الحركة.'],['٢','أسبوع ٤ إلى ٦','مشي أطول وتمارين جسم ٢ مرة في الأسبوع.'],['٣','أسبوع ٧ إلى ٩','مشي سريع وتمارين أقوى.'],['٤','أسبوع ١٠ إلى ١٢','أعلى مستوى. بعده كمل بنفس الأسلوب.']];
- const inner=`<div class="card"><h2>أسبوع ${ar(wk)} من ١٢</h2><div class="days">${week.map(x=>`<div class="${x.date===ds?'today':''} ${(S.log[x.date]||{}).w?'done':''}">${names[x.d]}<br>${x.P.k==='walk'?'🚶':x.P.k==='rest'?'🧘':'💪'}</div>`).join('')}</div></div>`+
- week.map(x=>`<div class="card"><div class="row sp"><b>يوم ${names[x.d]} - ${x.P.title}</b>${x.date===ds?'<span class="tag">النهارده</span>':''}</div><p class="muted">${x.P.desc}</p>${x.P.ex.map(exRow).join('')}</div>`).join('')+
+ const names=['1','2','3','4','5','6','7'];
+ const phases=[['1','أسبوع 1 إلى 3','مشي خفيف وتمارين بسيطة جداً. الهدف أن يعتاد جسمك على الحركة.'],['2','أسبوع 4 إلى 6','مشي أطول وتمارين تقوية 3 مرات أسبوعياً.'],['3','أسبوع 7 إلى 9','مشي سريع وتمارين أقوى.'],['4','أسبوع 10 إلى 12','أعلى مستوى. بعده واصل بالأسلوب نفسه.']];
+ const inner=`<div class="card"><h2>أسبوع ${ar(wk)} من 12</h2><div class="days">${week.map(x=>`<div class="${x.date===ds?'today':''} ${(S.log[x.date]||{}).w?'done':''}">${names[x.d]}<br>${x.P.k==='walk'?'🚶':x.P.k==='rest'?'🧘':'💪'}</div>`).join('')}</div></div>`+
+ week.map(x=>`<div class="card"><div class="row sp"><b>يوم ${names[x.d]} - ${x.P.title}</b>${x.date===ds?'<span class="tag">اليوم</span>':''}</div><p class="muted">${x.P.desc}</p>${x.P.ex.map(exRow).join('')}</div>`).join('')+
  `<div class="card"><h2>مراحل الخطة</h2>${phases.map(p=>`<p><b>المرحلة ${p[0]}:</b> ${p[1]}<br><span class="muted">${p[2]}</span></p>`).join('')}</div>
- <div class="warnbox">⚠️ الخطة عامة وللأصحاء. لو عندك ضغط أو سكر أو مشاكل قلب أو مفاصل، أو حسيت بألم في الصدر أو دوخة، اتوقف واستشر دكتور قبل ما تكمل.</div>`;
- return shell(inner,'خطة التمرين','١٢ أسبوع، تدريجية وبدون جيم');
+ <div class="warnbox">⚠️ الخطة عامة وموجّهة للأصحاء. إن كنت تعاني من الضغط أو السكري أو مشكلات القلب أو المفاصل، أو شعرت بألم في الصدر أو دوار، فتوقف واستشر الطبيب قبل المتابعة.</div>`;
+ return shell(inner,'خطة التمرين','12 أسبوعاً تدريجياً دون حاجة إلى نادٍ');
 }
 function vFood(){
  const N=calc(),L=dayInfo(today()),eaten=kc(L),M=macros(L);
- const bar=(n,v,t,c)=>`<div style="margin:8px 0"><div class="row sp"><span>${n}</span><span class="muted">${ar(Math.round(v))} / ${ar(t)} جم</span></div><div class="bar"><i style="width:${Math.min(100,v/t*100)}%;background:${c}"></i></div></div>`;
+ const bar=(n,v,t,c)=>`<div style="margin:8px 0"><div class="row sp"><span>${n}</span><span class="muted">${ar(Math.round(v))} / ${ar(t)} غ</span></div><div class="bar"><i style="width:${Math.min(100,v/t*100)}%;background:${c}"></i></div></div>`;
  const slots=MEALS.map(([ic,t,o],si)=>{const it=(L.food||[]).map((f,i)=>({f,i})).filter(x=>x.f.s===si);const kk=it.reduce((a,x)=>a+x.f.k,0);
-  return`<div class="card"><div class="row sp"><h2 style="margin:0">${ic} ${t}</h2><span class="muted">${ar(kk)} سعر</span></div>
-  ${it.map(x=>`<div class="mrow"><div class="mimg">${ic}</div><div style="flex:1;font-size:13px">${x.f.n}<div class="muted">${ar(x.f.k)} سعر · ب ${ar(x.f.p)} · ن ${ar(x.f.c)} · د ${ar(x.f.f)}</div></div><button class="pbtn done" onclick="rmFood(${x.i})">✕</button></div>`).join('')}
+  return`<div class="card"><div class="row sp"><h2 style="margin:0">${ic} ${t}</h2><span class="muted">${ar(kk)} سعرة</span></div>
+  ${it.map(x=>`<div class="mrow"><div class="mimg">${ic}</div><div style="flex:1;font-size:13px">${x.f.n}<div class="muted">${ar(x.f.k)} سعرةة · ب ${ar(x.f.p)} · ن ${ar(x.f.c)} · د ${ar(x.f.f)}</div></div><button class="pbtn done" onclick="rmFood(${x.i})">✕</button></div>`).join('')}
   <button class="sec big" style="margin-top:8px;font-size:15px;padding:11px" onclick="addFood(${si})">＋ أضف ${t}</button></div>`}).join('');
- const inner=`<div class="card"><div class="row sp"><b>أكلت النهارده</b><b style="color:var(--g)">${ar(eaten)} / ${ar(N.kcal)} سعر</b></div><div class="bar" style="margin:8px 0 4px"><i style="width:${Math.min(100,eaten/N.kcal*100)}%"></i></div>
+ const inner=`<div class="card"><div class="row sp"><b>تناولت اليوم</b><b style="color:var(--g)">${ar(eaten)} / ${ar(N.kcal)} سعرة</b></div><div class="bar" style="margin:8px 0 4px"><i style="width:${Math.min(100,eaten/N.kcal*100)}%"></i></div>
  ${bar('بروتين',M.p,N.protein,'#7fd6ae')}${bar('نشويات',M.c,N.carb,'#8ec5f0')}${bar('دهون',M.f,N.fat,'#f5c76b')}
- <p class="muted">مؤشر كتلة الجسم عندك ${ar(N.bmi)}. الأرقام تقريبية، والهدف نزول حوالي نص كيلو في الأسبوع. لو عندك مرض مزمن راجع دكتور أو أخصائي تغذية.</p></div>`+slots+
- `<div class="card"><h2>أكل يريّح مفاصلك 🦵</h2>${JOINT.map(r=>`<p style="margin:8px 0">💙 ${r}</p>`).join('')}<p class="muted">اسأل دكتورك لو محتاج فيتامين د أو أي مكملات. ماتبدأش مكمل من نفسك.</p></div>
+ <p class="muted">مؤشر كتلة جسمك ${ar(N.bmi)}. الأرقام تقريبية، والهدف خسارة نحو نصف كيلوغرام أسبوعياً. إن كنت تعاني مرضاً مزمناً فراجع الطبيب أو أخصائي التغذية.</p></div>`+slots+
+ `<div class="card"><h2>غذاء يريح مفاصلك 🦵</h2>${JOINT.map(r=>`<p style="margin:8px 0">💙 ${r}</p>`).join('')}<p class="muted">اسأل طبيبك إن كنت بحاجة إلى فيتامين د أو أي مكملات، ولا تبدأ مكملاً من تلقاء نفسك.</p></div>
  <div class="card"><h2>قواعد بسيطة</h2>${RULES.map(r=>`<p>✅ ${r}</p>`).join('')}</div>`;
- return shell(inner,'سجل الأكل',DN[new Date().getDay()]+' - '+ar(dayNum(today())-dayNum(S.start)+1)+' يوم في رحلتك');
+ return shell(inner,'سجّل الطعام',DN[new Date().getDay()]+' - '+ar(dayNum(today())-dayNum(S.start)+1)+' يوماً في رحلتك');
 }
 function addFood(si){const o=MEALS[si];const d=document.createElement('div');d.className='sheet';d.onclick=e=>{if(e.target===d)d.remove()};
- d.innerHTML=`<div><h2 style="margin:0 0 8px">${o[0]} ${o[1]}: اختار</h2>${o[2].map((x,i)=>`<div class="mrow"><div style="flex:1;font-size:13px">${x[0]}<div class="muted">${ar(x[1])} سعر · ب ${ar(x[2])} · ن ${ar(x[3])} · د ${ar(x[4])}</div></div><button class="pbtn" data-i="${i}">＋</button></div>`).join('')}</div>`;
+ d.innerHTML=`<div><h2 style="margin:0 0 8px">${o[0]} ${o[1]}: اختر</h2>${o[2].map((x,i)=>`<div class="mrow"><div style="flex:1;font-size:13px">${x[0]}<div class="muted">${ar(x[1])} سعرةة · ب ${ar(x[2])} · ن ${ar(x[3])} · د ${ar(x[4])}</div></div><button class="pbtn" data-i="${i}">＋</button></div>`).join('')}</div>`;
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=o[2][+b.dataset.i],L=dayInfo(today());L.food.push({s:si,n:x[0],k:x[1],p:x[2],c:x[3],f:x[4]});save();d.remove();render();checkBadges()});
  document.body.appendChild(d)}
 function rmFood(i){const L=dayInfo(today());L.food.splice(i,1);save();render()}
@@ -348,10 +380,10 @@ function insights(){
  const wk=L7.filter(x=>x.w).length,logged=L7.filter(x=>(x.food||[]).length);
  const avgK=logged.length?Math.round(logged.reduce((a,x)=>a+kc(x),0)/logged.length):0;
  const avgW=Math.round(L7.reduce((a,x)=>a+x.water,0)/7*10)/10;
- return`<div class="card"><h2>أسبوعك</h2><svg viewBox="0 0 ${W} ${H}" width="100%">${bars}</svg><div class="row" style="margin-top:8px"><div class="stat"><b>${ar(wk)}</b><span>تمارين</span></div><div class="stat m"><b>${ar(avgK)}</b><span>متوسط السعرات</span></div><div class="stat y"><b>${ar(avgW)}</b><span>أكواب مية</span></div></div></div>`}
+ return`<div class="card"><h2>أسبوعك</h2><svg viewBox="0 0 ${W} ${H}" width="100%">${bars}</svg><div class="row" style="margin-top:8px"><div class="stat"><b>${ar(wk)}</b><span>تمارين</span></div><div class="stat m"><b>${ar(avgK)}</b><span>متوسط السعرةات</span></div><div class="stat y"><b>${ar(avgW)}</b><span>أكواب الماء</span></div></div></div>`}
 function vProg(){
  const s=stats(),N=calc();const ws=s.ws;
- let chart='<p class="muted">سجل وزنك عشان يظهر الرسم.</p>';
+ let chart='<p class="muted">سجّل وزنك ليظهر الرسم البياني.</p>';
  if(ws.length>=2){
   const W=320,H=140,p=18,min=Math.min(...ws.map(x=>x.kg))-1,max=Math.max(...ws.map(x=>x.kg))+1;
   const x=i=>p+i*(W-2*p)/(ws.length-1),y=v=>H-p-(v-min)/(max-min)*(H-2*p);
@@ -361,45 +393,45 @@ function vProg(){
  const goal=S.p.goal,toGo=Math.max(0,last-goal),span=Math.max(0.1,S.p.w-goal),pct=Math.min(100,Math.max(0,(S.p.w-last)/span*100));
  const done=Object.keys(S.log).filter(k=>S.log[k].w).length;
  const P0=pts(),li=lvl(P0),nx=LV[li+1],rew=S.rew||[];
- const inner=insights()+`<div class="card"><h2>مستواك: ${LV[li][1]}</h2><p class="muted">${ar(P0)} نقطة متاحة${nx?' - فاضل '+ar(nx[0]-P0-(S.spent||0))+' نقطة للمستوى الجاي':''}</p><div class="bar"><i style="width:${nx?Math.min(100,(P0+(S.spent||0)-LV[li][0])/(nx[0]-LV[li][0])*100):100}%"></i></div></div>
- <div class="card"><h2>مكافآتي 🎁</h2><p class="muted">حدد مكافأة تحبها وعدد النقاط. لما تجمع النقاط خدها من غير ذنب.</p>
- ${rew.map((r,i)=>`<div class="ex"><span>${r.n}</span><span><button class="sec" onclick="buy(${i})">${ar(r.c)} نقطة</button> <button class="warn" onclick="delRew(${i})">✕</button></span></div>`).join('')||'<p class="muted">مفيش مكافآت لسه. مثال: فيلم، كوباية قهوة، شراء حاجة صغيرة.</p>'}
- <div class="row" style="margin-top:8px"><input id="rn" placeholder="مثال: خروجة مع الأولاد"><input id="rc" type="number" inputmode="numeric" placeholder="نقاط" style="width:90px"></div><button class="sec big" style="margin-top:8px" onclick="addRew()">إضافة مكافأة</button></div>
- <div class="card"><h2>الوزن</h2><div class="row"><div class="stat"><b>${ar(last)}</b><span>وزنك دلوقتي</span></div><div class="stat"><b>${ar(s.lost.toFixed(1))}</b><span>كجم نزلت</span></div><div class="stat"><b>${ar(toGo.toFixed(1))}</b><span>كجم فاضل</span></div></div>
+ const inner=insights()+`<div class="card"><h2>مستواك: ${LV[li][1]}</h2><p class="muted">${ar(P0)} نقطة متاحة${nx?' - المتبقي '+ar(nx[0]-P0-(S.spent||0))+' نقطة للمستوى التالي':''}</p><div class="bar"><i style="width:${nx?Math.min(100,(P0+(S.spent||0)-LV[li][0])/(nx[0]-LV[li][0])*100):100}%"></i></div></div>
+ <div class="card"><h2>مكافآتي 🎁</h2><p class="muted">حدّد مكافأة تحبها وعدد نقاطها، وإذا غعت النقاط فاستمتع بها دون شعور بالذنب.</p>
+ ${rew.map((r,i)=>`<div class="ex"><span>${r.n}</span><span><button class="sec" onclick="buy(${i})">${ar(r.c)} نقطة</button> <button class="warn" onclick="delRew(${i})">✕</button></span></div>`).join('')||'<p class="muted">لا توجد مكافآت بعد. مثال: فيلم، كوب قهوة، شراء شيء صغير.</p>'}
+ <div class="row" style="margin-top:8px"><input id="rn" placeholder="مثال: نزهة مع الأولاد"><input id="rc" type="number" inputmode="numeric" placeholder="نقاط" style="width:90px"></div><button class="sec big" style="margin-top:8px" onclick="addRew()">إضافة مكافأة</button></div>
+ <div class="card"><h2>الوزن</h2><div class="row"><div class="stat"><b>${ar(last)}</b><span>وزنك الآن</span></div><div class="stat"><b>${ar(s.lost.toFixed(1))}</b><span>كغ خسرتها</span></div><div class="stat"><b>${ar(toGo.toFixed(1))}</b><span>كغ متبقية</span></div></div>
  <div class="bar" style="margin:12px 0"><i style="width:${pct}%"></i></div>${chart}
- <div class="row" style="margin-top:10px"><input id="kg" type="number" step="0.1" inputmode="decimal" placeholder="وزنك النهارده (كجم)"><button onclick="addW()">سجل</button></div>
- <p class="muted">الأفضل تتوزن مرة في الأسبوع، نفس اليوم والوقت، الصبح قبل الأكل.</p></div>
- <div class="card"><h2>إحصائياتي</h2><div class="row"><div class="stat"><b>${ar(done)}</b><span>تمرين</span></div><div class="stat"><b>${ar(s.best)}</b><span>أطول التزام</span></div><div class="stat"><b>${ar(s.waterDays)}</b><span>أيام مية كاملة</span></div></div></div>
+ <div class="row" style="margin-top:10px"><input id="kg" type="number" step="0.1" inputmode="decimal" placeholder="وزنك اليوم (كغ)"><button onclick="addW()">سجّل</button></div>
+ <p class="muted">الأفضل أن تزن نفسك مرة أسبوعياً، في اليوم والوقت نفسيهما، صباحاً قبل الطعام.</p></div>
+ <div class="card"><h2>إحصائياتي</h2><div class="row"><div class="stat"><b>${ar(done)}</b><span>تمرين</span></div><div class="stat"><b>${ar(s.best)}</b><span>أطول التزام</span></div><div class="stat"><b>${ar(s.waterDays)}</b><span>أيام شرب الماء كاملاً</span></div></div></div>
  <div class="card"><h2>الإنجازات 🏆</h2><div>${BADGES.map(b=>`<div class="badge ${(S.badges||[]).includes(b[1])?'on':''}"><i>${b[0]}</i>${b[1]}</div>`).join('')}</div></div>
- ${ws.length?`<div class="card"><h2>سجل الوزن</h2><table>${ws.slice().reverse().slice(0,10).map(q=>`<tr><td>${q.d}</td><td><b>${ar(q.kg)}</b> كجم</td></tr>`).join('')}</table></div>`:''}
+ ${ws.length?`<div class="card"><h2>سجّل الوزن</h2><table>${ws.slice().reverse().slice(0,10).map(q=>`<tr><td>${q.d}</td><td><b>${ar(q.kg)}</b> كغ</td></tr>`).join('')}</table></div>`:''}
  <div class="card"><h2>الإعدادات</h2><button class="sec" onclick="edit()">تعديل بياناتي</button> <button class="warn" onclick="reset()">مسح كل البيانات</button></div>`;
- return shell(inner,'تقدمي','كل خطوة محسوبة');
+ return shell(inner,'تقدّمي','كل خطوة محسوبة');
 }
 function vOnb(){
  const p=S&&S.p||{sex:'m',age:46,h:170,w:90,goal:80};
- return`<header><h1>Welcome to Healthy 💙</h1><p>خطة تمرين وأكل تدريجية، مجانية وعلى موبايلك</p></header><main><div class="card"><h2>بياناتك</h2>
- <p class="muted">بتتحفظ على جهازك بس.</p>
- <label>النوع</label><select id="sex"><option value="m" ${p.sex==='m'?'selected':''}>ذكر</option><option value="f" ${p.sex==='f'?'selected':''}>أنثى</option></select>
- <label>السن</label><input id="age" type="number" inputmode="numeric" value="${p.age}">
+ return`<header><h1>Welcome to Healthy 💙</h1><p>خطة تمرين وتغذية تدريجية، مجانية وعلى هاتفك</p></header><main><div class="card"><h2>بياناتك</h2>
+ <p class="muted">تُحفظ على جهازك فقط.</p>
+ <label>الجنس</label><select id="sex"><option value="m" ${p.sex==='m'?'selected':''}>ذكر</option><option value="f" ${p.sex==='f'?'selected':''}>أنثى</option></select>
+ <label>العمر</label><input id="age" type="number" inputmode="numeric" value="${p.age}">
  <label>الطول (سم)</label><input id="h" type="number" inputmode="numeric" value="${p.h}">
- <label>الوزن الحالي (كجم)</label><input id="w" type="number" step="0.1" inputmode="decimal" value="${p.w}">
- <label>الوزن اللي نفسك توصله (كجم)</label><input id="goal" type="number" step="0.1" inputmode="decimal" value="${p.goal}">
- <div class="warnbox" style="margin:14px 0">لو عندك مرض مزمن أو بتاخد أدوية، كلم دكتورك قبل ما تبدأ.</div>
+ <label>الوزن الحالي (كغ)</label><input id="w" type="number" step="0.1" inputmode="decimal" value="${p.w}">
+ <label>الوزن الذي تطمح إلى بلوغه (كغ)</label><input id="goal" type="number" step="0.1" inputmode="decimal" value="${p.goal}">
+ <div class="warnbox" style="margin:14px 0">إن كنت تعاني مرضاً مزمناً أو تتناول أدوية، فاستشر طبيبك قبل البدء.</div>
  <button class="big" onclick="start()">ابدأ رحلتي</button></div></main>`;
 }
 /* ---------- actions ---------- */
-function tg(k){const L=dayInfo(today());L[k]=L[k]?0:1;save();render();checkBadges();if(L.w)toast('عاش! كمّلت تمرين النهارده 💪')}
+function tg(k){const L=dayInfo(today());L[k]=L[k]?0:1;save();render();checkBadges();if(L.w)toast('أحسنت! أكملت تمرين اليوم 💪')}
 function tm(i){const L=dayInfo(today());L.meals[i]=L.meals[i]?0:1;save();render();checkBadges()}
 function setWater(n){const L=dayInfo(today());L.water=L.water===n?n-1:n;save();render();checkBadges()}
-function addW(){const v=parseFloat($('#kg').value);if(!(v>20&&v<400))return toast('اكتب وزن صحيح');S.weights=S.weights.filter(x=>x.d!==today());S.weights.push({d:today(),kg:v});save();render();checkBadges();toast('اتسجل الوزن ✅')}
+function addW(){const v=parseFloat($('#kg').value);if(!(v>20&&v<400))return toast('أدخل وزناً صحيحاً');S.weights=S.weights.filter(x=>x.d!==today());S.weights.push({d:today(),kg:v});save();render();checkBadges();toast('تم تسجيل الوزن ✅')}
 function start(){
  const p={sex:$('#sex').value,age:+$('#age').value,h:+$('#h').value,w:+$('#w').value,goal:+$('#goal').value};
  if(!(p.age>14&&p.h>100&&p.w>30&&p.goal>30))return toast('راجع الأرقام');
- if(S){S.p=p}else S={p,start:today(),log:{},weights:[{d:today(),kg:p.w}],badges:[],rew:[{n:'كوباية قهوتي المفضلة ☕',c:60},{n:'خروجة مع الأولاد 🎈',c:250}],spent:0};
+ if(S){S.p=p}else S={p,start:today(),log:{},weights:[{d:today(),kg:p.w}],badges:[],rew:[{n:'كوب قهوتي المفضلة ☕',c:60},{n:'نزهة مع الأولاد 🎈',c:250}],spent:0};
  save();location.hash='#today';render();
 }
 function edit(){S.editing=1;render()}
-function reset(){if(confirm('هتمسح كل بياناتك وتبدأ من الأول. متأكد؟')){localStorage.removeItem(KEY);S=null;location.hash='';render()}}
+function reset(){if(confirm('سيتم مسح غيع بياناتك والبدء من جديد. هل أنت متأكد؟')){localStorage.removeItem(KEY);S=null;location.hash='';render()}}
 function render(){
  tab=(location.hash||'#today').slice(1);let exid=null;if(tab.startsWith('ex-')){exid=tab.slice(3);tab='ex'}if(tab==='go'){$('#app').innerHTML=vGo();window.scrollTo(0,0);return}
  if(!['today','plan','ex','food','prog'].includes(tab))tab='today';
@@ -407,6 +439,7 @@ function render(){
  $('#app').innerHTML=exid?vEx(exid):{today:vToday,plan:vPlan,ex:vGuide,food:vFood,prog:vProg}[tab]();window.scrollTo(0,0);
 }
 addEventListener('hashchange',render);render();
+setTimeout(()=>{const sp=document.getElementById('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),450)}},900);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
 </script>
 </body>

@@ -9,8 +9,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#1d4ed8",
-  "background_color": "#f3f6fb",
+  "theme_color": "#f1f6fb",
+  "background_color": "#cfe8fb",
   "icons": [
     {
       "src": "./icon-192.png",
@@ -36,5 +36,8 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "display_override": [
+    "standalone"
   ]
 }
