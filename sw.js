@@ -15,7 +15,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
     let url;
     try { url = new URL(e.request.url); } catch { return; }
-    if (url.origin !== location.origin) return;
+    if (e.request.method !== 'GET' || url.origin !== location.origin) return;
     if (e.request.mode === 'navigate') {
         e.respondWith(
             caches.match('./index.html').then((hit) => {

@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f1f6fb">
 <meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -100,12 +102,29 @@ button,input,select,textarea{font-family:inherit}
 <script>
 const $=s=>document.querySelector(s);
 const KEY='fit.v1';
-let S=JSON.parse(localStorage.getItem(KEY)||'null');
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const esc=v=>String(v).replace(/[&<>"'`]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
+const num=(v,d=0)=>{v=+v;return isFinite(v)?v:d};
+const txt=(v,m=60)=>String(v==null?'':v).replace(/[\u0000-\u001f<>]/g,'').slice(0,m);
+const DK=/^\d{4}-\d{2}-\d{2}$/;
+function clean(o){
+ if(!o||typeof o!=='object'||Array.isArray(o)||!o.p||typeof o.p!=='object')return null;
+ const p={sex:o.p.sex==='f'?'f':'m',age:num(o.p.age,30),h:num(o.p.h,170),w:num(o.p.w,80),goal:num(o.p.goal,70)};
+ const r={p,start:DK.test(o.start)?o.start:today(),log:{},weights:[],badges:[],rew:[],spent:Math.max(0,num(o.spent))};
+ if(o.editing)r.editing=1;
+ if(o.log&&typeof o.log==='object')for(const d of Object.keys(o.log)){if(!DK.test(d))continue;const L=o.log[d]||{};
+  r.log[d]={w:L.w?1:0,water:Math.min(30,Math.max(0,num(L.water))),meals:[0,1,2,3].map(i=>Array.isArray(L.meals)&&L.meals[i]?1:0),
+   food:(Array.isArray(L.food)?L.food:[]).slice(0,60).map(f=>({s:Math.min(3,Math.max(0,num(f&&f.s))),n:txt(f&&f.n,80),k:num(f&&f.k),p:num(f&&f.p),c:num(f&&f.c),f:num(f&&f.f)}))};}
+ if(Array.isArray(o.weights))r.weights=o.weights.filter(x=>x&&DK.test(x.d)&&isFinite(+x.kg)).slice(-800).map(x=>({d:x.d,kg:+x.kg}));
+ if(Array.isArray(o.badges))r.badges=o.badges.filter(b=>typeof b==='string'||typeof b==='number').slice(0,200).map(b=>typeof b==='number'?b:txt(b,40));
+ if(Array.isArray(o.rew))r.rew=o.rew.filter(x=>x&&x.n).slice(0,100).map(x=>({n:txt(x.n,60),c:Math.max(1,num(x.c,1))}));
+ for(const k of Object.keys(o))if(!(k in r)&&k!=='editing'&&/^[a-zA-Z_]{1,20}$/.test(k)&&(typeof o[k]==='number'||typeof o[k]==='string'))r[k]=typeof o[k]==='string'?txt(o[k],40):o[k];
+ return r}
+let S=null;try{S=clean(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){S=null}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dayNum=s=>Math.floor(new Date(s+'T12:00:00')/864e5);
-const ar=n=>String(n);
-const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الغعة','السبت'];
+const ar=n=>esc(n);
+const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 function dayInfo(ds){const L=S.log[ds]||(S.log[ds]={w:0,water:0,meals:[0,0,0,0]});if(!L.food)L.food=[];return L}
 function mc(L){const t=new Set((L.food||[]).map(f=>f.s));[0,1,2,3].forEach(i=>{if(L.meals&&L.meals[i])t.add(i)});return t.size}
 function kc(L){return (L.food||[]).reduce((a,f)=>a+f.k,0)}
@@ -194,7 +213,7 @@ function motMsg(s,L){
  return MOT[dayNum(today())%MOT.length];
 }
 function lazy(){const L=dayInfo(today());if(!L.w){L.w=2;save();render();checkBadges();toast('5 دقائق تكفي اليوم. المهم أنك لم تتوقف 👏')}}
-function addRew(){const n=$('#rn').value.trim(),c=+$('#rc').value;if(!n||!(c>0))return toast('اكتب المكافأة وعدد النقاط');S.rew=S.rew||[];S.rew.push({n,c});save();render()}
+function addRew(){const n=$('#rn').value.trim(),c=+$('#rc').value;if(!n||!(c>0))return toast('اكتب المكافأة وعدد النقاط');S.rew=S.rew||[];S.rew.push({n:txt(n,60),c:Math.min(100000,Math.round(c))});save();render()}
 function buy(i){const p=pts(),r=S.rew[i];if(p<r.c)return toast('تحتاج إلى '+ar(r.c-p)+' نقطة إضافية');S.spent=(S.spent||0)+r.c;save();render();toast('🎁 استمتع بـ: '+r.n)}
 function delRew(i){S.rew.splice(i,1);save();render()}
 /* ---------- exercise guide (original illustrations, drawn in code) ---------- */
@@ -244,7 +263,7 @@ wallsit:{ar:'الجلوس على الحائط',en:'Wall Sit',u:'ثانية',rec:
  how:['أسند ظهرك إلى جدار، والقدمان بعرض الكتفين وتبعدان عن الجدار بخطوة.','انزل ببطء حتى تنثني الركبتان نحو 45 درجة.','ثبّت وتنفّس بشكل طبيعي.','ارجع إلى الوقوف ببطء.'],tip:'لا تنزل أكثر من 45 درجة، وإذا شعرت بألم في الركبة فتوقف.'},
 calf:{ar:'رفع السمانة واقفاً',en:'Standing Calf Raise',u:'مرة',rec:'جولتان × 12 مرة',
  fr:["hy-calf", "hz-calf-mid", "hx-calf"],
- how:['قف معتدلاً وأمسك مسند كرسي للتوازن.','ارفع كعبيك وقف على أطراف أصابعك.','ثبّت ثانية في الأعلى.','انزل ببطء حتى يلمس الكعب الأرض.'],tip:'وزّع وزنك على غيع الأصابع ولا تمِل إلى الخارج أو الداخل.'},
+ how:['قف معتدلاً وأمسك مسند كرسي للتوازن.','ارفع كعبيك وقف على أطراف أصابعك.','ثبّت ثانية في الأعلى.','انزل ببطء حتى يلمس الكعب الأرض.'],tip:'وزّع وزنك على جميع الأصابع ولا تمِل إلى الخارج أو الداخل.'},
 kext:{ar:'مدّ الركبة جالساً',en:'Seated Knee Extension',u:'مرة',rec:'جولتان × 10 مرات لكل ساق',
  fr:["hy-kext", "hz-kext-mid", "hx-kext"],
  how:['اجلس على كرسي ثابت وظهرك مستقيم.','ارفع ساقاً واحدة ببطء حتى تستقيم أمامك.','ثبّت ثانيتين وشُدّ عضلة الفخذ.','انزل ببطء وكرّر.'],tip:'اجعل الحركة بطيئة ومتحكماً بها، ولا ترمِ ساقك إلى الأعلى.'},
@@ -339,8 +358,8 @@ function vToday(){
  const hasEx=P.ex.length>0;
  const inner=`
  ${installCard()}
- <div class="card"><div class="hero">${ring(eaten/N.kcal*100,128,13,'#8ec5f0',`<div>${ar(eaten)}<small>من ${ar(N.kcal)} سعرةة</small></div>`)}
-  <div style="flex:1"><b>المتبقي اليوم</b><div style="font-size:28.5px;font-weight:800;color:var(--g)">${ar(left)}</div><div class="muted">سعرةة حرارية</div><div class="muted" style="margin-top:6px">${motMsg(s,L)}</div></div></div>
+ <div class="card"><div class="hero">${ring(eaten/N.kcal*100,128,13,'#8ec5f0',`<div>${ar(eaten)}<small>من ${ar(N.kcal)} سعرة</small></div>`)}
+  <div style="flex:1"><b>المتبقي اليوم</b><div style="font-size:28.5px;font-weight:800;color:var(--g)">${ar(left)}</div><div class="muted">سعرة حرارية</div><div class="muted" style="margin-top:6px">${motMsg(s,L)}</div></div></div>
   <div class="mini"><div>${ring(M.c/N.carb*100,62,7,'#8ec5f0',`<span class="macrol">${ar(Math.round(M.c))}</span>`)}<b>نشويات</b>من ${ar(N.carb)} غ</div><div>${ring(M.p/N.protein*100,62,7,'#7fd6ae',`<span class="macrol">${ar(Math.round(M.p))}</span>`)}<b>بروتين</b>من ${ar(N.protein)} غ</div><div>${ring(M.f/N.fat*100,62,7,'#f5c76b',`<span class="macrol">${ar(Math.round(M.f))}</span>`)}<b>دهون</b>من ${ar(N.fat)} غ</div></div></div>
  <div class="row" style="margin-bottom:14px"><div class="stat"><b>${ar(s.streak)} 🔥</b><span>أيام متتالية</span></div><div class="stat m"><b>${ar(s.tot)}</b><span>تمارين أنجزتها</span></div><div class="stat y"><b>${ar(pts())}</b><span>نقطة</span></div></div>
  <div class="card"><h2>تمرين اليوم</h2><span class="tag">المرحلة ${ar(phase(w))}</span><span class="tag">${P.title}</span>
@@ -369,7 +388,7 @@ function vFood(){
  const bar=(n,v,t,c)=>`<div style="margin:8px 0"><div class="row sp"><span>${n}</span><span class="muted">${ar(Math.round(v))} / ${ar(t)} غ</span></div><div class="bar"><i style="width:${Math.min(100,v/t*100)}%;background:${c}"></i></div></div>`;
  const slots=MEALS.map(([ic,t,o],si)=>{const it=(L.food||[]).map((f,i)=>({f,i})).filter(x=>x.f.s===si);const kk=it.reduce((a,x)=>a+x.f.k,0);
   return`<div class="card"><div class="row sp"><h2 style="margin:0">${ic} ${t}</h2><span class="muted">${ar(kk)} سعرة</span></div>
-  ${it.map(x=>`<div class="mrow"><div class="mimg">${ic}</div><div style="flex:1;font-size:14.5px">${x.f.n}<div class="muted">${ar(x.f.k)} سعرةة · ب ${ar(x.f.p)} · ن ${ar(x.f.c)} · د ${ar(x.f.f)}</div></div><button class="pbtn done" onclick="rmFood(${x.i})">✕</button></div>`).join('')}
+  ${it.map(x=>`<div class="mrow"><div class="mimg">${ic}</div><div style="flex:1;font-size:14.5px">${esc(x.f.n)}<div class="muted">${ar(x.f.k)} سعرة · ب ${ar(x.f.p)} · ن ${ar(x.f.c)} · د ${ar(x.f.f)}</div></div><button class="pbtn done" onclick="rmFood(${x.i})">✕</button></div>`).join('')}
   <button class="sec big" style="margin-top:8px;font-size:16.5px;padding:11px" onclick="addFood(${si})">＋ أضف ${t}</button></div>`}).join('');
  const inner=`<div class="card"><div class="row sp"><b>تناولت اليوم</b><b style="color:var(--g)">${ar(eaten)} / ${ar(N.kcal)} سعرة</b></div><div class="bar" style="margin:8px 0 4px"><i style="width:${Math.min(100,eaten/N.kcal*100)}%"></i></div>
  ${bar('بروتين',M.p,N.protein,'#7fd6ae')}${bar('نشويات',M.c,N.carb,'#8ec5f0')}${bar('دهون',M.f,N.fat,'#f5c76b')}
@@ -379,7 +398,7 @@ function vFood(){
  return shell(inner,'سجّل الطعام',DN[new Date().getDay()]+' - '+ar(dayNum(today())-dayNum(S.start)+1)+' يوماً في رحلتك');
 }
 function addFood(si){const o=MEALS[si];const d=document.createElement('div');d.className='sheet';d.onclick=e=>{if(e.target===d)d.remove()};
- d.innerHTML=`<div><h2 style="margin:0 0 8px">${o[0]} ${o[1]}: اختر</h2>${o[2].map((x,i)=>`<div class="mrow"><div style="flex:1;font-size:14.5px">${x[0]}<div class="muted">${ar(x[1])} سعرةة · ب ${ar(x[2])} · ن ${ar(x[3])} · د ${ar(x[4])}</div></div><button class="pbtn" data-i="${i}">＋</button></div>`).join('')}</div>`;
+ d.innerHTML=`<div><h2 style="margin:0 0 8px">${o[0]} ${o[1]}: اختر</h2>${o[2].map((x,i)=>`<div class="mrow"><div style="flex:1;font-size:14.5px">${x[0]}<div class="muted">${ar(x[1])} سعرة · ب ${ar(x[2])} · ن ${ar(x[3])} · د ${ar(x[4])}</div></div><button class="pbtn" data-i="${i}">＋</button></div>`).join('')}</div>`;
  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=o[2][+b.dataset.i],L=dayInfo(today());L.food.push({s:si,n:x[0],k:x[1],p:x[2],c:x[3],f:x[4]});save();d.remove();render();checkBadges()});
  document.body.appendChild(d)}
 function rmFood(i){const L=dayInfo(today());L.food.splice(i,1);save();render()}
@@ -406,9 +425,9 @@ function vProg(){
  const done=Object.keys(S.log).filter(k=>S.log[k].w).length;
  const P0=pts(),li=lvl(P0),nx=LV[li+1],rew=S.rew||[];
  const inner=insights()+`<div class="card"><h2>مستواك: ${LV[li][1]}</h2><p class="muted">${ar(P0)} نقطة متاحة${nx?' - المتبقي '+ar(nx[0]-P0-(S.spent||0))+' نقطة للمستوى التالي':''}</p><div class="bar"><i style="width:${nx?Math.min(100,(P0+(S.spent||0)-LV[li][0])/(nx[0]-LV[li][0])*100):100}%"></i></div></div>
- <div class="card"><h2>مكافآتي 🎁</h2><p class="muted">حدّد مكافأة تحبها وعدد نقاطها، وإذا غعت النقاط فاستمتع بها دون شعور بالذنب.</p>
- ${rew.map((r,i)=>`<div class="ex"><span>${r.n}</span><span><button class="sec" onclick="buy(${i})">${ar(r.c)} نقطة</button> <button class="warn" onclick="delRew(${i})">✕</button></span></div>`).join('')||'<p class="muted">لا توجد مكافآت بعد. مثال: فيلم، كوب قهوة، شراء شيء صغير.</p>'}
- <div class="row" style="margin-top:8px"><input id="rn" placeholder="مثال: نزهة مع الأولاد"><input id="rc" type="number" inputmode="numeric" placeholder="نقاط" style="width:90px"></div><button class="sec big" style="margin-top:8px" onclick="addRew()">إضافة مكافأة</button></div>
+ <div class="card"><h2>مكافآتي 🎁</h2><p class="muted">حدّد مكافأة تحبها وعدد نقاطها، وإذا جمعت النقاط فاستمتع بها دون شعور بالذنب.</p>
+ ${rew.map((r,i)=>`<div class="ex"><span>${esc(r.n)}</span><span><button class="sec" onclick="buy(${i})">${ar(r.c)} نقطة</button> <button class="warn" onclick="delRew(${i})">✕</button></span></div>`).join('')||'<p class="muted">لا توجد مكافآت بعد. مثال: فيلم، كوب قهوة، شراء شيء صغير.</p>'}
+ <div class="row" style="margin-top:8px"><input id="rn" maxlength="60" placeholder="مثال: نزهة مع الأولاد"><input id="rc" type="number" inputmode="numeric" placeholder="نقاط" style="width:90px"></div><button class="sec big" style="margin-top:8px" onclick="addRew()">إضافة مكافأة</button></div>
  <div class="card"><h2>الوزن</h2><div class="row"><div class="stat"><b>${ar(last)}</b><span>وزنك الآن</span></div><div class="stat"><b>${ar(s.lost.toFixed(1))}</b><span>كغ خسرتها</span></div><div class="stat"><b>${ar(toGo.toFixed(1))}</b><span>كغ متبقية</span></div></div>
  <div class="bar" style="margin:12px 0"><i style="width:${pct}%"></i></div>${chart}
  <div class="row" style="margin-top:10px"><input id="kg" type="number" step="0.1" inputmode="decimal" placeholder="وزنك اليوم (كغ)"><button onclick="addW()">سجّل</button></div>
@@ -443,7 +462,7 @@ function start(){
  save();location.hash='#today';render();
 }
 function edit(){S.editing=1;render()}
-function reset(){if(confirm('سيتم مسح غيع بياناتك والبدء من جديد. هل أنت متأكد؟')){localStorage.removeItem(KEY);S=null;location.hash='';render()}}
+function reset(){if(confirm('سيتم مسح جميع بياناتك والبدء من جديد. هل أنت متأكد؟')){localStorage.removeItem(KEY);S=null;location.hash='';render()}}
 function render(){
  tab=(location.hash||'#today').slice(1);let exid=null;if(tab.startsWith('ex-')){exid=tab.slice(3);tab='ex'}if(tab==='go'){$('#app').innerHTML=vGo();window.scrollTo(0,0);return}
  if(!['today','plan','ex','food','prog'].includes(tab))tab='today';
