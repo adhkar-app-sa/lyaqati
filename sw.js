@@ -1,5 +1,5 @@
 // Healthy PWA service worker.
-const CACHE = 'healthy-pwa-v8';
+const CACHE = 'healthy-pwa-v9';
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './hx-slr.webp', './hx-qs.webp', './hx-heel.webp', './hx-bridge.webp', './hx-ham.webp', './hx-sts.webp', './hy-slr.webp', './hy-qs.webp', './hy-heel.webp', './hy-bridge.webp', './hy-ham.webp', './hy-sts.webp', './hz-slr-mid.webp', './hz-heel-mid.webp', './hz-bridge-mid.webp', './hz-ham-mid.webp', './hz-sts-mid.webp', './hz-sts-end.webp', './hx-clam.webp', './hx-sideleg.webp', './hx-wallsit.webp', './hx-calf.webp', './hx-kext.webp', './hx-stepup.webp', './hy-clam.webp', './hy-sideleg.webp', './hy-wallsit.webp', './hy-calf.webp', './hy-kext.webp', './hy-stepup.webp', './hz-clam-mid.webp', './hz-sideleg-mid.webp', './hz-wallsit-mid.webp', './hz-calf-mid.webp', './hz-kext-mid.webp', './hz-stepup-mid.webp'];
 
 self.addEventListener('install', (e) => {
