@@ -88,6 +88,9 @@ h1,h2,h3,.gpill{font-weight:800}
 :root{--m:#4a5a72}
 .muted{color:var(--m)}
 .card p,.card li{font-weight:700}
+.rl{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.rl span{flex:1}
+.ck{flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;background:#e6f0fc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82e6' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/14px no-repeat}
 </style>
 </head>
 <body><div id="splash"><img class="lg" src="./icon-192.png" alt=""><div class="nm">Healthy</div><div class="sb">صحتك خطوة بخطوة</div></div>
@@ -369,8 +372,8 @@ function vFood(){
  const inner=`<div class="card"><div class="row sp"><b>تناولت اليوم</b><b style="color:var(--g)">${ar(eaten)} / ${ar(N.kcal)} سعرة</b></div><div class="bar" style="margin:8px 0 4px"><i style="width:${Math.min(100,eaten/N.kcal*100)}%"></i></div>
  ${bar('بروتين',M.p,N.protein,'#7fd6ae')}${bar('نشويات',M.c,N.carb,'#8ec5f0')}${bar('دهون',M.f,N.fat,'#f5c76b')}
  <p class="muted">مؤشر كتلة جسمك ${ar(N.bmi)}. الأرقام تقريبية، والهدف خسارة نحو نصف كيلوغرام أسبوعياً. إن كنت تعاني مرضاً مزمناً فراجع الطبيب أو أخصائي التغذية.</p></div>`+slots+
- `<div class="card"><h2>غذاء يريح مفاصلك 🦵</h2>${JOINT.map(r=>`<p style="margin:8px 0">💙 ${r}</p>`).join('')}<p class="muted">اسأل طبيبك إن كنت بحاجة إلى فيتامين د أو أي مكملات، ولا تبدأ مكملاً من تلقاء نفسك.</p></div>
- <div class="card"><h2>قواعد بسيطة</h2>${RULES.map(r=>`<p>✅ ${r}</p>`).join('')}</div>`;
+ `<div class="card"><h2>غذاء يريح مفاصلك 🦵</h2>${JOINT.map(r=>`<p class="rl"><i class="ck"></i><span>${r}</span></p>`).join('')}<p class="muted">اسأل طبيبك إن كنت بحاجة إلى فيتامين د أو أي مكملات، ولا تبدأ مكملاً من تلقاء نفسك.</p></div>
+ <div class="card"><h2>قواعد بسيطة</h2>${RULES.map(r=>`<p class="rl"><i class="ck"></i><span>${r}</span></p>`).join('')}</div>`;
  return shell(inner,'سجّل الطعام',DN[new Date().getDay()]+' - '+ar(dayNum(today())-dayNum(S.start)+1)+' يوماً في رحلتك');
 }
 function addFood(si){const o=MEALS[si];const d=document.createElement('div');d.className='sheet';d.onclick=e=>{if(e.target===d)d.remove()};
@@ -430,7 +433,7 @@ function vOnb(){
 function tg(k){const L=dayInfo(today());L[k]=L[k]?0:1;save();render();checkBadges();if(L.w)toast('أحسنت! أكملت تمرين اليوم 💪')}
 function tm(i){const L=dayInfo(today());L.meals[i]=L.meals[i]?0:1;save();render();checkBadges()}
 function setWater(n){const L=dayInfo(today());L.water=L.water===n?n-1:n;save();render();checkBadges()}
-function addW(){const v=parseFloat($('#kg').value);if(!(v>20&&v<400))return toast('أدخل وزناً صحيحاً');S.weights=S.weights.filter(x=>x.d!==today());S.weights.push({d:today(),kg:v});save();render();checkBadges();toast('تم تسجيل الوزن ✅')}
+function addW(){const v=parseFloat($('#kg').value);if(!(v>20&&v<400))return toast('أدخل وزناً صحيحاً');S.weights=S.weights.filter(x=>x.d!==today());S.weights.push({d:today(),kg:v});save();render();checkBadges();toast('تم تسجيل الوزن')}
 function start(){
  const p={sex:$('#sex').value,age:+$('#age').value,h:+$('#h').value,w:+$('#w').value,goal:+$('#goal').value};
  if(!(p.age>14&&p.h>100&&p.w>30&&p.goal>30))return toast('راجع الأرقام');
