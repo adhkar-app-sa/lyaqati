@@ -109,13 +109,14 @@ const DK=/^\d{4}-\d{2}-\d{2}$/;
 function clean(o){
  if(!o||typeof o!=='object'||Array.isArray(o)||!o.p||typeof o.p!=='object')return null;
  const p={sex:o.p.sex==='f'?'f':'m',age:num(o.p.age,30),h:num(o.p.h,170),w:num(o.p.w,80),goal:num(o.p.goal,70)};
- const r={p,start:DK.test(o.start)?o.start:today(),log:{},weights:[],badges:[],rew:[],spent:Math.max(0,num(o.spent))};
+ const r={p,start:DK.test(o.start)?o.start:today(),log:{},weights:[],badges:[],rew:[],runs:[],spent:Math.max(0,num(o.spent))};
  if(o.editing)r.editing=1;
  if(o.log&&typeof o.log==='object')for(const d of Object.keys(o.log)){if(!DK.test(d))continue;const L=o.log[d]||{};
   r.log[d]={w:L.w?1:0,water:Math.min(30,Math.max(0,num(L.water))),meals:[0,1,2,3].map(i=>Array.isArray(L.meals)&&L.meals[i]?1:0),
    food:(Array.isArray(L.food)?L.food:[]).slice(0,60).map(f=>({s:Math.min(3,Math.max(0,num(f&&f.s))),n:txt(f&&f.n,80),k:num(f&&f.k),p:num(f&&f.p),c:num(f&&f.c),f:num(f&&f.f)}))};}
  if(Array.isArray(o.weights))r.weights=o.weights.filter(x=>x&&DK.test(x.d)&&isFinite(+x.kg)).slice(-800).map(x=>({d:x.d,kg:+x.kg}));
  if(Array.isArray(o.badges))r.badges=o.badges.filter(b=>typeof b==='string'||typeof b==='number').slice(0,200).map(b=>typeof b==='number'?b:txt(b,40));
+ if(Array.isArray(o.runs))r.runs=o.runs.filter(x=>x&&DK.test(x.d)).slice(-500).map(x=>({d:x.d,k:x.k==='run'?'run':'walk',s:Math.max(0,Math.min(86400,num(x.s))),m:Math.max(0,Math.min(300000,num(x.m))),t:Math.max(0,Math.min(500000,num(x.t)))}));
  if(Array.isArray(o.rew))r.rew=o.rew.filter(x=>x&&x.n).slice(0,100).map(x=>({n:txt(x.n,60),c:Math.max(1,num(x.c,1))}));
  for(const k of Object.keys(o))if(!(k in r)&&k!=='editing'&&/^[a-zA-Z_]{1,20}$/.test(k)&&(typeof o[k]==='number'||typeof o[k]==='string'))r[k]=typeof o[k]==='string'?txt(o[k],40):o[k];
  return r}
@@ -367,6 +368,7 @@ function vToday(){
  ${hasEx&&!L.w?'<button class="big" style="margin-top:10px" onclick="goSes()">▶ ابدأ التمرين</button>':''}
  <div class="chk ${L.w?'on':''}" onclick="tg('w')"><div class="bx">✓</div><div>${P.k==='rest'?'أنهيت الراحة النشطة':P.k==='walk'?'أنهيت المشي':'أنهيت تمرين اليوم'}${L.w==2?' (نسخة 5 دقائق)':''}</div></div>
  ${L.w?'':'<button class="sec big" style="margin-top:6px" onclick="lazy()">😴 اكتفِ بـ 5 دقائق اليوم 😴</button>'}</div>
+ ${runCard()}
  <div class="card"><h2>الماء 💧 <span class="muted">${ar(L.water)} / 8 أكواب</span></h2><div class="cups">${Array.from({length:8},(_,i)=>`<div class="cup ${i<L.water?'on':''}" onclick="setWater(${i+1})">💧</div>`).join('')}</div></div>
  <button class="sec big" onclick="location.hash='#food'">🍽️ سجّل وجباتك</button>`;
  const hr=new Date().getHours();
@@ -433,6 +435,7 @@ function vProg(){
  <div class="row" style="margin-top:10px"><input id="kg" type="number" step="0.1" inputmode="decimal" placeholder="وزنك اليوم (كغ)"><button onclick="addW()">سجّل</button></div>
  <p class="muted">الأفضل أن تزن نفسك مرة أسبوعياً، في اليوم والوقت نفسيهما، صباحاً قبل الطعام.</p></div>
  <div class="card"><h2>إحصائياتي</h2><div class="row"><div class="stat"><b>${ar(done)}</b><span>تمرين</span></div><div class="stat"><b>${ar(s.best)}</b><span>أطول التزام</span></div><div class="stat"><b>${ar(s.waterDays)}</b><span>أيام شرب الماء كاملاً</span></div></div></div>
+ ${(S.runs&&S.runs.length)?runCard():''}
  <div class="card"><h2>الإنجازات 🏆</h2><div>${BADGES.map(b=>`<div class="badge ${(S.badges||[]).includes(b[1])?'on':''}"><i>${b[0]}</i>${b[1]}</div>`).join('')}</div></div>
  ${ws.length?`<div class="card"><h2>سجّل الوزن</h2><table>${ws.slice().reverse().slice(0,10).map(q=>`<tr><td>${q.d}</td><td><b>${ar(q.kg)}</b> كغ</td></tr>`).join('')}</table></div>`:''}
  <div class="card"><h2>الإعدادات</h2><button class="sec" onclick="edit()">تعديل بياناتي</button> <button class="warn" onclick="reset()">مسح كل البيانات</button></div>`;
@@ -463,8 +466,83 @@ function start(){
 }
 function edit(){S.editing=1;render()}
 function reset(){if(confirm('سيتم مسح جميع بياناتك والبدء من جديد. هل أنت متأكد؟')){localStorage.removeItem(KEY);S=null;location.hash='';render()}}
+/* ===== Run / walk tracker (GPS distance + motion-sensor steps, all on the phone) ===== */
+let RUN=null,RUNT=null,RUNMSG='',RUNDONE=null;
+const rad=x=>x*Math.PI/180;
+function hav(a,b){const R=6371000,dl=rad(b.lat-a.lat),dn=rad(b.lon-a.lon),x=Math.sin(dl/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(x)))}
+/* returns metres to add (0 when the point is ignored) */
+function gpsStep(R,p){
+ if(!(p.acc<=30))return 0;
+ if(!R.last){R.last=p;return 0}
+ const d=hav(R.last,p),dt=(p.t-R.last.t)/1000;
+ if(dt<=0)return 0;
+ if(d<Math.max(3,p.acc*0.4))return 0;
+ if(d/dt>(R.kind==='run'?9:4.5)){R.last=p;return 0}
+ R.last=p;return d}
+function stride(kind){const h=(S&&S.p&&S.p.h)||170;return h*(kind==='run'?0.65:0.415)/100}
+function runSteps(R){const est=Math.round(R.m/stride(R.kind));return R.ms>20&&(R.m<50||(R.ms>est*0.6&&R.ms<est*1.5))?R.ms:est}
+function runSec(R){return Math.floor((R.acc+(R.paused?0:Date.now()-R.st))/1000)}
+function mmss(s){s=Math.max(0,Math.round(s));return ar(String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'))}
+function hmmss(s){const h=Math.floor(s/3600);return (h?ar(h)+':':'')+mmss(s%3600)}
+function kcalOf(kind,sec){const w=(S&&S.p&&S.p.w)||80;return Math.round((kind==='run'?8.5:3.5)*w*sec/3600)}
+function runStart(kind){
+ if(!('geolocation' in navigator)){RUNMSG='هذا المتصفح لا يدعم تحديد الموقع. استخدم الإدخال اليدوي.';render();return}
+ RUN={kind,st:Date.now(),acc:0,paused:false,m:0,ms:0,last:null,gm:0,lm:0,lastStep:0,avg:9.8,above:false,err:''};RUNMSG='';RUNDONE=null;
+ RUN.wid=navigator.geolocation.watchPosition(pos=>{if(!RUN||RUN.paused)return;RUN.gps=1;RUN.err='';RUN.accn=pos.coords.accuracy;RUN.m+=gpsStep(RUN,{lat:pos.coords.latitude,lon:pos.coords.longitude,acc:pos.coords.accuracy,t:pos.timestamp||Date.now()})},
+  e=>{if(!RUN)return;RUN.err=e.code===1?'تم رفض إذن الموقع. فعّله من إعدادات الموقع للمتصفح ثم أعد المحاولة.':'تعذّر تحديد موقعك. تأكد من تشغيل GPS وجرّب في مكان مفتوح.'},{enableHighAccuracy:true,maximumAge:0,timeout:25000});
+ try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{if(RUN)RUN.wl=l}).catch(()=>{})}catch(e){}
+ const hook=()=>{RUN.mh=ev=>{const a=ev.accelerationIncludingGravity;if(!a||!RUN||RUN.paused)return;const m=Math.sqrt((a.x||0)**2+(a.y||0)**2+(a.z||0)**2);RUN.avg=RUN.avg*0.98+m*0.02;const dyn=m-RUN.avg,now=Date.now(),thr=RUN.kind==='run'?3:1.4;
+   if(dyn>thr&&!RUN.above){RUN.above=true;const gap=now-RUN.lastStep;if(gap>(RUN.kind==='run'?260:300)&&gap<2500||RUN.lastStep===0){RUN.ms++}RUN.lastStep=now}else if(dyn<thr*0.4)RUN.above=false};
+  addEventListener('devicemotion',RUN.mh)};
+ try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted'&&RUN)hook()}).catch(()=>{});else if(typeof DeviceMotionEvent!=='undefined')hook()}catch(e){}
+ clearInterval(RUNT);RUNT=setInterval(runTick,1000);render()}
+function runTick(){if(!RUN)return clearInterval(RUNT);const R=RUN,set=(i,v)=>{const e=document.getElementById(i);if(e)e.textContent=v};
+ const sec=runSec(R);set('rt_t',hmmss(sec));set('rt_k',ar((R.m/1000).toFixed(2)));set('rt_s',ar(runSteps(R)));set('rt_p',R.m>=50?mmss(sec/(R.m/1000)):'--:--');set('rt_c',ar(kcalOf(R.kind,sec)));
+ const g=document.getElementById('rt_g');if(g)g.textContent=R.err?R.err:(!R.gps?'جاري البحث عن إشارة GPS...':R.accn>30?'إشارة GPS ضعيفة. اخرج إلى مكان مفتوح.':'إشارة GPS جيدة ✓')}
+function runPause(){if(!RUN)return;if(RUN.paused){RUN.paused=false;RUN.st=Date.now();RUN.last=null}else{RUN.acc+=Date.now()-RUN.st;RUN.paused=true}render()}
+function runCleanup(){if(!RUN)return;try{navigator.geolocation.clearWatch(RUN.wid)}catch(e){}if(RUN.mh)removeEventListener('devicemotion',RUN.mh);try{RUN.wl&&RUN.wl.release()}catch(e){}clearInterval(RUNT)}
+function runSave(kind,sec,m,steps){S.runs=S.runs||[];const rec={d:today(),k:kind,s:Math.round(sec),m:Math.round(m),t:Math.round(steps)};S.runs.push(rec);
+ let auto=0;if(sec>=300&&m>=300){const L=dayInfo(today());if(!L.w){L.w=1;auto=1}}
+ save();checkBadges();return {rec,auto}}
+function runStop(){if(!RUN)return;const R=RUN,sec=runSec(R);runCleanup();RUN=null;
+ if(sec<30||R.m<30){RUNDONE=null;RUNMSG='الجلسة قصيرة جداً أو لم تُسجَّل مسافة، لذلك لم تُحفظ.';render();return}
+ RUNDONE=runSave(R.kind,sec,R.m,runSteps(R));RUNMSG='';render()}
+function runManual(){const k=$('#mk').value==='run'?'run':'walk',km=parseFloat($('#mkm').value),mn=parseFloat($('#mmin').value);
+ if(!(km>0&&km<200&&mn>0&&mn<1000))return toast('أدخل المسافة والمدة بشكل صحيح');
+ const m=km*1000;RUNDONE=runSave(k,mn*60,m,Math.round(m/stride(k)));RUNMSG='';render()}
+function runDel(i){S.runs.splice(i,1);save();render()}
+function runStats(){const rs=S.runs||[],t=today(),n=dayNum(t);const wk=rs.filter(r=>n-dayNum(r.d)<7);const sum=a=>a.reduce((x,r)=>x+r.m,0)/1000;return{wk:sum(wk),all:sum(rs),cnt:rs.length}}
+function runCard(){const st=runStats();return`<div class="card"><h2>المشي والجري 👟</h2><p class="muted">تتبّع المسافة والخطوات أثناء مشيك أو جريك.</p>
+ <div class="row" style="margin:8px 0"><div class="stat"><b>${ar(st.wk.toFixed(1))}</b><span>كم هذا الأسبوع</span></div><div class="stat m"><b>${ar(st.all.toFixed(1))}</b><span>كم الإجمالي</span></div></div>
+ <button class="big" onclick="location.hash='#run'">▶ ابدأ تتبّع المشي أو الجري</button></div>`}
+function vRun(){
+ const back='<button class="sec" onclick="runBack()">→ رجوع</button>';
+ if(RUN){const R=RUN;return`<header><h1>${R.kind==='run'?'جري 🏃':'مشي 🚶'}</h1><p>${R.paused?'متوقف مؤقتاً':'التتبّع يعمل'}</p></header><main>
+ <div class="card" style="text-align:center"><div class="muted">المسافة (كم)</div><div id="rt_k" style="font-size:72px;font-weight:800;color:var(--g);line-height:1.1">0.00</div>
+ <div class="row" style="margin-top:12px"><div class="stat"><b id="rt_t">00:00</b><span>الوقت</span></div><div class="stat"><b id="rt_p">--:--</b><span>دقيقة / كم</span></div></div>
+ <div class="row" style="margin-top:8px"><div class="stat m"><b id="rt_s">0</b><span>خطوات</span></div><div class="stat y"><b id="rt_c">0</b><span>سعرة تقريباً</span></div></div>
+ <p class="muted" id="rt_g" style="margin-top:12px"></p></div>
+ <div class="sbtns"><button class="pz" onclick="runPause()">${R.paused?'▶ استئناف':'⏸ إيقاف مؤقت'}</button><button class="warn" onclick="runStop()">■ إنهاء وحفظ</button></div>
+ <div class="card muted" style="margin-top:14px">أبقِ الشاشة مفتوحة والتطبيق في المقدمة. إذا أغلقت الشاشة أو انتقلت لتطبيق آخر قد يتوقف التتبّع.</div></main>`}
+ let body='';
+ if(RUNDONE){const r=RUNDONE.rec;body=`<div class="card" style="text-align:center"><h2>أحسنت! تم حفظ ${r.k==='run'?'الجري':'المشي'} 🎉</h2><div style="font-size:56px;font-weight:800;color:var(--g)">${ar((r.m/1000).toFixed(2))}</div><div class="muted">كيلومتر</div>
+ <div class="row" style="margin-top:12px"><div class="stat"><b>${hmmss(r.s)}</b><span>الوقت</span></div><div class="stat m"><b>${ar(r.t)}</b><span>خطوة (تقديري)</span></div><div class="stat y"><b>${ar(kcalOf(r.k,r.s))}</b><span>سعرة</span></div></div>
+ ${RUNDONE.auto?'<p class="muted" style="margin-top:10px">تم تسجيل تمرين اليوم كمنجز ✓</p>':''}</div>`}
+ const rs=(S.runs||[]).map((r,i)=>[r,i]).slice(-6).reverse();
+ const hist=rs.length?`<div class="card"><h3 style="margin-top:0">آخر الجلسات</h3>${rs.map(([r,i])=>`<div class="ex"><span>${r.k==='run'?'🏃':'🚶'} ${esc(r.d)}<span class="muted" style="display:block;font-size:13px">${hmmss(r.s)} · ${ar(r.t)} خطوة</span></span><span><b>${ar((r.m/1000).toFixed(2))} كم</b> <button class="warn" onclick="runDel(${i})">✕</button></span></div>`).join('')}</div>`:'';
+ return`<header><h1>المشي والجري</h1><p>المسافة والخطوات على هاتفك فقط</p></header><main>${back}<div style="height:12px"></div>${RUNMSG?`<div class="card warnbox">${esc(RUNMSG)}</div>`:''}${body}
+ <div class="card"><h2>ابدأ الآن</h2><p class="muted">سيطلب المتصفح إذن الموقع (وإذن الحركة على بعض الهواتف). لا يُرسَل أي شيء خارج هاتفك.</p>
+ <div class="row"><button class="big" onclick="runStart('walk')">🚶 مشي</button><button class="big" onclick="runStart('run')">🏃 جري</button></div></div>
+ <div class="card"><h3 style="margin-top:0">إدخال يدوي</h3><p class="muted">إذا لم تعمل إشارة GPS، أضف جلستك بنفسك.</p>
+ <div class="row"><select id="mk"><option value="walk">مشي</option><option value="run">جري</option></select><input id="mkm" type="number" step="0.01" inputmode="decimal" placeholder="كم"><input id="mmin" type="number" inputmode="numeric" placeholder="دقيقة"></div>
+ <button class="sec big" style="margin-top:8px" onclick="runManual()">حفظ الجلسة</button></div>
+ ${hist}
+ <div class="card muted"><b>ملاحظات عن الدقة</b><br>المسافة من GPS ودقتها جيدة في الأماكن المفتوحة، وتقل بين المباني العالية أو داخل المنازل. الخطوات من حساس الحركة تقريبية (عادةً ±10 إلى 20 بالمئة)، وعند ضعف الحساس تُقدَّر من المسافة وطولك. لا يعمل التتبّع بشاشة مغلقة.</div></main>`}
+function runBack(){RUNDONE=null;RUNMSG='';location.hash='#today'}
+
 function render(){
  tab=(location.hash||'#today').slice(1);let exid=null;if(tab.startsWith('ex-')){exid=tab.slice(3);tab='ex'}if(tab==='go'){$('#app').innerHTML=vGo();window.scrollTo(0,0);return}
+ if(tab==='run'){if(!S||S.editing){location.hash='#today';return}$('#app').innerHTML=vRun();window.scrollTo(0,0);if(RUN)runTick();return}
  if(!['today','plan','ex','food','prog'].includes(tab))tab='today';
  if(!S||S.editing){if(S)delete S.editing;$('#app').innerHTML=vOnb();return}
  $('#app').innerHTML=exid?vEx(exid):{today:vToday,plan:vPlan,ex:vGuide,food:vFood,prog:vProg}[tab]();window.scrollTo(0,0);
